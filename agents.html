@@ -441,12 +441,12 @@ $('x-dl').addEventListener('click', function(){
 /* ---------- market data tool: real prices from Bull Run's saved history, computed here */
 var REAL = window.Lab && window.Lab.realMarket ? window.Lab.realMarket() : null;
 if (REAL){ REAL.order.forEach(function(sym){ var o = el('option', null, sym + ' · ' + REAL.series[sym].name); o.value = sym; $('r-sym').appendChild(o); }); }
-function marketFacts(sym){
-  var L = window.Lab, S = L.stats, F = L.fmt, s = REAL.series[sym], n = s.close.length, last = s.close[n - 1];
+function marketFacts(sym, fresh, freshIdx){
+  var L = window.Lab, S = L.stats, F = L.fmt, s = fresh || REAL.series[sym], n = s.close.length, last = s.close[n - 1];
   var six = s.close.slice(-126), sum = S.summary(six, 252), sma50 = S.sma(s.close, 50)[n - 1], rsi = S.rsi(s.close, 14)[n - 1];
-  var idx = REAL.series[REAL.index], beta = idx ? S.beta(S.returns(six), S.returns(idx.close.slice(-126))) : null;
+  var idx = freshIdx || REAL.series[REAL.index], beta = idx ? S.beta(S.returns(six), S.returns(idx.close.slice(-126))) : null;
   var asOf = F.date(s.dates[n - 1]);
-  return ['source = ' + REAL.source + ' daily closes, as of ' + asOf,
+  return ['source = Yahoo Finance daily closes, as of ' + asOf,
     'last_close = $' + F.price(last),
     'return_6m = ' + F.pct(sum.ret, 1, true),
     'volatility_annualized = ' + F.pct(sum.vol),
@@ -473,9 +473,30 @@ function addMsg(from, to, text, cls, meta){
   w.appendChild(el('b', null, from)); w.appendChild(document.createTextNode(' → ' + to)); hd.appendChild(w); if (meta) hd.appendChild(el('span', null, meta));
   li.appendChild(hd); li.appendChild(el('div', 'tx', text)); $('r-log').appendChild(li); li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
-function callAgent(r, task, inbox){
+function callAgent(r, task, inbox, tries){
+  tries = tries || 0;
   return fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ goal: TEAM.brief.goal || task, task: task, role: { name: r.name, job: r.job, rules: r.rules, output: r.output }, inbox: inbox }) })
-    .then(function(res){ return res.json().then(function(j){ if (!res.ok) throw new Error(j && j.error || 'The run failed.'); return j; }); });
+    .then(function(res){ return res.json().catch(function(){ return null; }).then(function(j){
+      /* the free model allows a set number of tokens per minute: wait it out and continue */
+      if (res.status === 429 && j && j.code === 'rate_limit' && tries < 4){
+        var left = (j.retryAfter || 10) + 1;
+        return new Promise(function(done){
+          (function tick(){ $('r-status').textContent = 'Free model pacing: ' + r.name + ' continues in ' + left + 's…'; if (left-- <= 0) done(); else setTimeout(tick, 1000); })();
+        }).then(function(){ $('r-status').textContent = r.name + ' is working…'; return callAgent(r, task, inbox, tries + 1); });
+      }
+      if (!res.ok) throw new Error(j && j.error || 'The run failed.'); return j;
+    }); });
+}
+/* today's prices for the market data tool, through the same Yahoo Finance proxy Bull Run uses */
+function freshSeries(sym){
+  if (!HOSTED) return Promise.resolve(null);
+  var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000);
+  return fetch('/api/quotes/' + encodeURIComponent(sym) + '?range=1y&interval=1d', { signal: c.signal }).then(function(r){ clearTimeout(t); return r.ok ? r.json() : null; }).then(function(j){
+    var res = j && j.chart && j.chart.result && j.chart.result[0]; if (!res) return null;
+    var q = res.indicators.quote[0], close = [], dates = [];
+    res.timestamp.forEach(function(ts, k){ if (q.close[k] != null){ close.push(q.close[k]); dates.push(new Date(new Date(ts * 1000).toISOString().slice(0, 10) + 'T00:00:00Z')); } });
+    return close.length > 130 ? { close: close, dates: dates } : null;
+  }).catch(function(){ return null; });
 }
 $('r-go').addEventListener('click', function(){
   if (RUNNING || !TEAM) return;
@@ -487,15 +508,18 @@ $('r-go').addEventListener('click', function(){
   var calls = 0, tokens = 0, plan = '', facts = [], draft = '';
   function meta(j){ calls++; if (j.usage) tokens += (j.usage.input || 0) + (j.usage.output || 0); return (j.usage ? j.usage.output + ' tokens' : ''); }
   function step(r, inbox, to){ setState(r.id, 'working'); $('r-status').textContent = r.name + ' is working…'; return callAgent(r, task, inbox).then(function(j){ setState(r.id, 'done'); addMsg(r.name, to, j.text, null, meta(j)); return j.text; }); }
-  var toolFacts = null;
-  if (TEAM.brief.inputs.indexOf('market') >= 0 && REAL){ toolFacts = marketFacts($('r-sym').value || REAL.order[0]); }
-  step(lead, toolFacts ? [{ from: 'tool: market data', text: toolFacts }] : [], mids.map(function(r){ return r.name; }).join(', ') || 'team').then(function(p){
+  var toolFacts = null, sym = $('r-sym').value || (REAL && REAL.order[0]), wantMarket = TEAM.brief.inputs.indexOf('market') >= 0 && REAL;
+  if (wantMarket) $('r-status').textContent = 'Getting today’s prices for ' + sym + '…';
+  Promise.all(wantMarket ? [freshSeries(sym), freshSeries(REAL.index)] : []).then(function(fr){
+    if (wantMarket) toolFacts = marketFacts(sym, fr[0], fr[0] && fr[1] && fr[1].close.length === fr[0].close.length ? fr[1] : null);
+    return step(lead, toolFacts ? [{ from: 'tool: market data', text: toolFacts }] : [], mids.map(function(r){ return r.name; }).join(', ') || 'team').then(function(p){
     plan = p;
     if (toolFacts) addMsg('Tool: market data', mids.map(function(r){ return r.name; }).join(', ') || 'team', toolFacts, 'tool', $('r-sym').value);
     return mids.reduce(function(pr, r){ return pr.then(function(){
       var inbox = [{ from: 'Lead', text: plan }].concat(toolFacts ? [{ from: 'tool: market data', text: toolFacts }] : []).concat(facts);
       return step(r, inbox, writer ? writer.name : rev.name).then(function(t){ facts.push({ from: r.name, text: t }); });
     }); }, Promise.resolve());
+  });
   }).then(function(){
     if (!writer){ draft = facts.map(function(f){ return f.from + ':\n' + f.text; }).join('\n\n'); return; }
     return step(writer, [{ from: 'Lead', text: plan }].concat(facts), guards.length ? guards[0].name : rev.name).then(function(t){ draft = t; });

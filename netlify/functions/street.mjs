@@ -138,6 +138,7 @@ export default async (req) => {
         industry: prof.finnhubIndustry || "",
         marketCapMillions: num(prof.marketCapitalization),
         weburl: prof.weburl || "",
+        exchange: prof.exchange || "",
       }
     : null;
 

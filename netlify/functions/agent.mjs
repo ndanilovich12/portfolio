@@ -56,7 +56,13 @@ async function bump(key) {
 async function post(url, headers, body, signal) {
   const r = await fetch(url, { method: "POST", signal, headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => null);
-  return { ok: r.ok, status: r.status, j };
+  return { ok: r.ok, status: r.status, j, retryAfter: Number(r.headers.get("retry-after")) || null };
+}
+// Free tiers limit tokens per minute. Tell the page how long to wait so it can pause and continue.
+function limited(res) {
+  if (res.status !== 429) return null;
+  const m = /try again in ([\d.]+)s/i.exec(errMsg(res));
+  return Math.min(60, Math.ceil(res.retryAfter || (m ? Number(m[1]) : 10)));
 }
 const errMsg = (res) => (res.j && (res.j.error?.message || res.j.error?.status || (typeof res.j.error === "string" && res.j.error))) || `The model returned ${res.status}.`;
 
@@ -66,10 +72,10 @@ async function callGroq(p, system, user, signal) {
     model: p.model,
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     temperature: 0.3,
-    max_completion_tokens: MAX_OUT * 3, // reasoning models spend some tokens thinking first
+    max_completion_tokens: 1000, // room for brief reasoning; kept low because the free tier counts it against tokens per minute
     ...(/gpt-oss/.test(p.model) ? { reasoning_effort: "low", include_reasoning: false } : {}),
   }, signal);
-  if (!res.ok || !res.j) throw { message: errMsg(res) };
+  if (!res.ok || !res.j) throw { message: errMsg(res), wait: limited(res) };
   const c = res.j.choices && res.j.choices[0];
   const text = String((c && c.message && c.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   const u = res.j.usage;
@@ -83,7 +89,7 @@ async function callGemini(p, system, user, signal) {
     contents: [{ role: "user", parts: [{ text: user }] }],
     generationConfig: { temperature: 0.3, maxOutputTokens: MAX_OUT * 2 },
   }, signal);
-  if (!res.ok || !res.j) throw { message: errMsg(res) };
+  if (!res.ok || !res.j) throw { message: errMsg(res), wait: limited(res) };
   const parts = (res.j.candidates && res.j.candidates[0] && res.j.candidates[0].content && res.j.candidates[0].content.parts) || [];
   const text = parts.filter((x) => x.text && !x.thought).map((x) => x.text).join("\n").trim();
   const u = res.j.usageMetadata;
@@ -94,7 +100,7 @@ async function callAnthropic(p, system, user, signal) {
   const res = await post("https://api.anthropic.com/v1/messages", { "x-api-key": p.key, "anthropic-version": "2023-06-01" }, {
     model: p.model, max_tokens: MAX_OUT, temperature: 0.3, system, messages: [{ role: "user", content: user }],
   }, signal);
-  if (!res.ok || !res.j) throw { message: errMsg(res) };
+  if (!res.ok || !res.j) throw { message: errMsg(res), wait: limited(res) };
   const text = (res.j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n").trim();
   const u = res.j.usage;
   return { text, model: res.j.model || p.model, usage: u ? { input: u.input_tokens, output: u.output_tokens } : null };
@@ -133,7 +139,7 @@ export default async (req, context) => {
   const rules = (Array.isArray(role.rules) ? role.rules : []).slice(0, 8).map((r) => "- " + clip(r, 200)).join("\n");
   const inbox = (Array.isArray(body.inbox) ? body.inbox : [])
     .slice(-8)
-    .map((m) => `[from ${clip(m.from, 40)}]\n${clip(m.text, 2500)}`)
+    .map((m) => `[from ${clip(m.from, 40)}]\n${clip(m.text, 1800)}`)
     .join("\n\n");
 
   const system = [
@@ -158,6 +164,7 @@ export default async (req, context) => {
     return json(out);
   } catch (e) {
     if (e && e.name === "AbortError") return json({ error: "The model took too long to answer. Try again.", code: "timeout" }, 504);
+    if (e && e.wait) return json({ error: "The free model is pacing requests.", code: "rate_limit", retryAfter: e.wait }, 429);
     return json({ error: (e && e.message) || "The model call failed.", code: "model_error" }, 502);
   } finally {
     clearTimeout(timer);

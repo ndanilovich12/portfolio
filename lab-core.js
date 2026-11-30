@@ -136,6 +136,37 @@
     };
   };
 
+
+  /* ---------- one-year outlook: a weighted blend of separate views, each shown with its weight.
+     economics: CAPM = 10-year Treasury yield + beta × 5% equity premium
+     analysts:  average 12-month target vs. today, counted at 60% (targets run optimistic on average)
+     history:   the last 12 months, pulled 80% of the way back toward the economics view
+     news + estimates: economics view nudged by AI-scored headlines (±3%) and EPS estimate revisions (±3%) */
+  Lab.ERP = 0.05;
+  Lab.outlook = function (o) {
+    var clip = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, views = [];
+    var beta = o.beta != null && isFinite(o.beta) ? clip(o.beta, 0.5, 2) : 1, rf = o.rf != null && isFinite(o.rf) ? o.rf : 0.042;
+    var econ = rf + beta * Lab.ERP;
+    views.push({ key: 'econ', label: 'Economics', value: econ, weight: 0.35,
+      why: (o.rf != null ? fmt.pct(rf, 2) + ' 10-year Treasury yield' : 'about 4.2% risk-free rate') + ' + beta ' + beta.toFixed(2) + ' × ' + fmt.pct(Lab.ERP, 0) + ' stock-market premium' });
+    if (o.target && o.price) {
+      var implied = o.target / o.price - 1, counted = clip(implied * 0.6, -0.4, 0.6);
+      views.push({ key: 'analysts', label: 'Analysts', value: counted, weight: 0.30,
+        why: 'average target ' + fmt.money(o.target) + ' is ' + fmt.pct(implied, 1, true) + ' from today; counted at 60% because targets run high on average' });
+    }
+    if (o.close && o.close.length > 253) {
+      var c = o.close, trail = c[c.length - 1] / c[c.length - 253] - 1, hist = econ + 0.2 * (trail - econ);
+      views.push({ key: 'history', label: 'Price history', value: hist, weight: 0.20,
+        why: 'last 12 months ' + fmt.pct(trail, 1, true) + ', mostly pulled back toward the economics view (past returns rarely repeat)' });
+    }
+    var tilts = [], adj = 0;
+    if (o.revision != null && isFinite(o.revision)) { var rv = clip(o.revision * 2, -0.03, 0.03); adj += rv; tilts.push('EPS estimates ' + fmt.pct(o.revision, 1, true) + ' in a month (' + fmt.pct(rv, 1, true) + ')'); }
+    if (o.news != null && isFinite(o.news)) { var nv = clip(o.news, -1, 1) * 0.03; adj += nv; tilts.push('AI news score ' + (o.news >= 0 ? '+' : '') + o.news.toFixed(2) + ' (' + fmt.pct(nv, 1, true) + ')'); }
+    if (tilts.length) views.push({ key: 'news', label: 'News + estimates', value: econ + adj, weight: 0.15, why: 'economics view adjusted for ' + tilts.join(' and ') });
+    var wsum = 0, mu = 0; views.forEach(function (v) { wsum += v.weight; }); views.forEach(function (v) { v.share = v.weight / wsum; mu += v.share * v.value; });
+    return { views: views, mu: clip(mu, -0.25, 0.35), muRaw: mu, beta: beta, rf: rf };
+  };
+
   /* ---------- real market snapshot (tech-data.js): seven big tech names and the Nasdaq-100 ETF */
   Lab.realMarket = function () {
     var R = window.LAB_REAL; if (!R || !R.c) return null;
@@ -362,7 +393,7 @@
     var shocks = ret.map(function (r) { return r - mean; });
     var own = Math.pow(s0 / close[0], ppy / n) - 1, ownC = Math.max(-0.25, Math.min(0.35, own));
     var beta = o.beta == null || !isFinite(o.beta) ? 1 : Math.max(0.5, Math.min(2, o.beta)), mkt = 0.07 * beta;
-    var drift = 0.5 * ownC + 0.5 * mkt, dDaily = Math.pow(1 + drift, 1 / ppy) - 1;
+    var drift = o.drift != null && isFinite(o.drift) ? o.drift : 0.5 * ownC + 0.5 * mkt, dDaily = Math.pow(1 + drift, 1 / ppy) - 1;
     var recent = st.std(ret.slice(-30)), k0 = Math.max(0.6, Math.min(1.8, recent / (sd || 1)));
     var paths = [], ends = [], lows = [], highs = [], dds = [], i, t, b;
     for (i = 0; i < runs; i++) {
@@ -389,6 +420,7 @@
       s0: s0, steps: steps, runs: runs, paths: paths, ends: ends, bands: bands, quantile: q,
       stats: {
         median: q(se, 0.5), mean: st.mean(ends), p5: q(se, 0.05), p25: q(se, 0.25), p75: q(se, 0.75), p95: q(se, 0.95),
+        p10: q(se, 0.1), p90: q(se, 0.9),
         pUp: frac(ends, function (e) { return e > s0; }), pUp20: frac(ends, function (e) { return e >= s0 * 1.2; }), pDn20: frac(ends, function (e) { return e <= s0 * 0.8; }),
         pDip20: frac(lows, function (l) { return l <= s0 * 0.8; }), pPeak20: frac(highs, function (h) { return h >= s0 * 1.2; }),
         medDD: q(dds.slice().sort(function (x, y) { return x - y; }), 0.5)

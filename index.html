@@ -360,7 +360,7 @@ function countTo(node, to, fmt, from){
 
 /* =========== Bull Run, live on the home page =========== */
 var L = window.Lab, F = L && L.fmt, S = L && L.stats, real = L && L.realMarket ? L.realMarket() : null;
-var SYMS = ['AAPL','NVDA','MSFT','TSLA','AMZN'], cur = 'AAPL', fresh = {}, street = {}; var SIM = {}, animateNext = true, lastCalls = '';
+var SYMS = ['AAPL','NVDA','MSFT','TSLA','AMZN'], cur = 'AAPL', fresh = {}, street = {}; var SIM = {}, animateNext = true, lastCalls = '', MAC = null;
 function getJSON(u){ var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000); return fetch(u, { signal: c.signal }).then(function(r){ clearTimeout(t); if (!r.ok) throw 0; return r.json(); }); }
 if (real){
   SYMS = SYMS.filter(function(s){ return real.series[s]; });
@@ -454,13 +454,19 @@ function betaVsIndex(s){
   for (i = 1; i < s.close.length; i++){ var k = s.dates[i].getTime(); if (k in m){ x.push(s.close[i] / s.close[i - 1] - 1); y.push(m[k]); } }
   return x.length > 20 ? S.beta(x, y) : 1;
 }
+/* same blended return as Bull Run's 1-year outlook: economics (Treasury yield × beta), analysts' target and price history */
+if (HOSTED) getJSON('/api/insight').then(function(j){ if (j && j.treasury10y){ MAC = j; if (real) calls(series(cur)); } }).catch(function(){});
 function calls(s){
-  var n = s.close.length, last = s.close[n - 1], key = s.sym + n + last;
-  if (!SIM[key]){ var f = L.forecast(s.close.slice(-504), { steps: 63, runs: 500, ppy: 252, beta: betaVsIndex(s), seed: 7 }); SIM[key] = f.stats; }
+  var n = s.close.length, last = s.close[n - 1], jj = street[s.sym] && street[s.sym].configured ? street[s.sym] : null;
+  var key = s.sym + n + last + (jj ? 'S' : '') + (MAC ? 'M' : '');
+  if (!SIM[key]){
+    var et = jj && jj.estimateTrend, o = L.outlook({ price: last, close: s.close, beta: jj && jj.metrics && jj.metrics.beta != null ? jj.metrics.beta : betaVsIndex(s), target: jj && jj.target ? jj.target.consensus : null, rf: MAC ? MAC.treasury10y.value : null, revision: et && et.year && et.year.monthAgo ? et.year.now / et.year.monthAgo - 1 : null });
+    var f = L.forecast(s.close.slice(-504), { steps: 63, runs: 1000, ppy: 252, drift: o.mu, seed: L.hash(s.sym + ':' + n) + 1 }); SIM[key] = f.stats;
+  }
   var st = SIM[key], sma50 = S.sma(s.close, 50)[n - 1], box = $('calls'); box.textContent = '';
   if (lastCalls === s.sym) box.classList.add('still'); else box.classList.remove('still'); lastCalls = s.sym;
   function card(k, v, cls, sub){ var dv = el('div'); dv.appendChild(el('div', 'k', k)); dv.appendChild(el('b', cls, v)); dv.appendChild(el('span', null, sub)); box.appendChild(dv); }
-  card('3-month odds', F.pct(st.pUp, 0) + ' higher', st.pUp >= 0.55 ? 'up' : st.pUp <= 0.45 ? 'down' : '', 'Median $' + F.price(st.median) + ' across 500 runs of its real daily moves');
+  card('3-month odds', F.pct(st.pUp, 0) + ' higher', st.pUp >= 0.55 ? 'up' : st.pUp <= 0.45 ? 'down' : '', 'Middle path $' + F.price(st.median) + ' · economics, analysts and its real daily moves');
   var j = street[s.sym];
   if (j && j.configured && j.recs && j.recs[0]){
     var r = j.recs[0], buy = r.strongBuy + r.buy, all = buy + r.hold + r.sell + r.strongSell;

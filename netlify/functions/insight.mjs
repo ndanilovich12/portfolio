@@ -1,5 +1,5 @@
 // Inputs for Bull Run's 1-year outlook that the page can't get on its own.
-//   GET  /api/insight          → the economy: 10-year Treasury yield, fed funds rate, inflation, unemployment (FRED, no key)
+//   GET  /api/insight          → the economy: 10-year Treasury yield, 3-month T-bill, inflation, unemployment (no keys)
 //   POST /api/insight          → an AI read of one stock's facts: a news score from -1 to 1, a short summary and what to watch
 // The page does all the math. The model only scores the headlines and explains the numbers it is handed;
 // it is told never to invent figures or say buy or sell.
@@ -42,33 +42,47 @@ async function bump(key) {
   return now;
 }
 
-/* ---------- economy (FRED public CSV, no key) */
+/* ---------- economy, no keys:
+   10-year Treasury yield and 3-month T-bill: Yahoo Finance (^TNX, ^IRX), the same source as the prices
+   inflation (CPI) and unemployment: U.S. Bureau of Labor Statistics, through DBnomics' public API */
 const DIAG = [];
-async function fred(id, months) {
-  const from = new Date(Date.now() - months * 31 * 864e5).toISOString().slice(0, 10);
+async function getJSON(url, headers) {
   const t0 = Date.now();
   try {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 9000);
-    const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`, { signal: ctl.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; BullRun/1.0)", accept: "text/csv,*/*" } });
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(url, { signal: ctl.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; BullRun/1.0)", accept: "application/json", ...(headers || {}) } });
     clearTimeout(t);
-    DIAG.push({ id, status: r.status, ms: Date.now() - t0, type: r.headers.get("content-type") });
-    if (!r.ok) return [];
-    const rows = (await r.text()).trim().split("\n").slice(1);
-    return rows.map((l) => l.split(",")).filter((p) => p.length === 2 && p[1] !== "." && p[1] !== "").map((p) => ({ date: p[0], value: Number(p[1]) })).filter((p) => isFinite(p.value));
+    DIAG.push({ url: url.slice(0, 70), status: r.status, ms: Date.now() - t0 });
+    return r.ok ? await r.json() : null;
   } catch (e) {
-    DIAG.push({ id, error: String(e && (e.name || e.message)), ms: Date.now() - t0 });
-    return [];
+    DIAG.push({ url: url.slice(0, 70), error: String(e && (e.name || e.message)), ms: Date.now() - t0 });
+    return null;
   }
+}
+async function yahoo(sym) {
+  const j = await getJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=3mo&interval=1d`);
+  const r = j && j.chart && j.chart.result && j.chart.result[0];
+  if (!r || !r.timestamp) return null;
+  const c = r.indicators.quote[0].close, pts = [];
+  r.timestamp.forEach((t, i) => { if (c[i] != null) pts.push({ date: new Date(t * 1000).toISOString().slice(0, 10), value: c[i] > 20 ? c[i] / 10 : c[i] }); });
+  return pts.length ? pts : null;
+}
+async function bls(id) {
+  const j = await getJSON(`https://api.db.nomics.world/v22/series/BLS/${id}?observations=1&format=json`);
+  const d = j && j.series && j.series.docs && j.series.docs[0];
+  if (!d || !Array.isArray(d.period)) return null;
+  const pts = d.period.map((p, i) => ({ date: p, value: Number(d.value[i]) })).filter((x) => isFinite(x.value));
+  return pts.length ? pts : null;
 }
 async function macro() {
   if (macroCache && Date.now() - macroCache.at < MACRO_TTL) return macroCache.body;
-  const [dgs10, ff, cpi, un] = await Promise.all([fred("DGS10", 2), fred("FEDFUNDS", 3), fred("CPIAUCSL", 15), fred("UNRATE", 3)]);
-  const last = (a) => (a.length ? a[a.length - 1] : null);
-  const out = { source: "FRED, Federal Reserve Bank of St. Louis", asOf: new Date().toISOString() };
-  if (last(dgs10)) out.treasury10y = { value: last(dgs10).value / 100, date: last(dgs10).date, monthAgo: dgs10.length > 21 ? dgs10[dgs10.length - 22].value / 100 : null };
-  if (last(ff)) out.fedFunds = { value: last(ff).value / 100, date: last(ff).date };
-  if (cpi.length >= 13) out.inflation = { value: cpi[cpi.length - 1].value / cpi[cpi.length - 13].value - 1, date: cpi[cpi.length - 1].date };
+  const [tnx, irx, cpi, un] = await Promise.all([yahoo("^TNX"), yahoo("^IRX"), bls("cu/CUSR0000SA0"), bls("ln/LNS14000000")]);
+  const last = (a) => (a && a.length ? a[a.length - 1] : null);
+  const out = { source: "Yahoo Finance (Treasury yields) and U.S. Bureau of Labor Statistics via DBnomics", asOf: new Date().toISOString() };
+  if (last(tnx)) out.treasury10y = { value: last(tnx).value / 100, date: last(tnx).date, monthAgo: tnx.length > 21 ? tnx[tnx.length - 22].value / 100 : null };
+  if (last(irx)) out.tbill3m = { value: last(irx).value / 100, date: last(irx).date };
+  if (cpi && cpi.length >= 13) out.inflation = { value: cpi[cpi.length - 1].value / cpi[cpi.length - 13].value - 1, date: cpi[cpi.length - 1].date };
   if (last(un)) out.unemployment = { value: last(un).value / 100, date: last(un).date, prior: un.length > 1 ? un[un.length - 2].value / 100 : null };
   if (out.treasury10y || out.inflation) macroCache = { at: Date.now(), body: out };
   return out;

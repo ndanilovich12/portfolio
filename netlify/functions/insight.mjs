@@ -44,7 +44,7 @@ async function bump(key) {
 
 /* ---------- economy, no keys:
    10-year Treasury yield and 3-month T-bill: Yahoo Finance (^TNX, ^IRX), the same source as the prices
-   inflation (CPI) and unemployment: U.S. Bureau of Labor Statistics, through DBnomics' public API */
+   inflation (CPI) and unemployment: the U.S. Bureau of Labor Statistics public API */
 const DIAG = [];
 async function getJSON(url, headers) {
   const t0 = Date.now();
@@ -68,23 +68,39 @@ async function yahoo(sym) {
   r.timestamp.forEach((t, i) => { if (c[i] != null) pts.push({ date: new Date(t * 1000).toISOString().slice(0, 10), value: c[i] > 20 ? c[i] / 10 : c[i] }); });
   return pts.length ? pts : null;
 }
-async function bls(id) {
-  const j = await getJSON(`https://api.db.nomics.world/v22/series/BLS/${id}?observations=1&format=json`);
-  const d = j && j.series && j.series.docs && j.series.docs[0];
-  if (!d || !Array.isArray(d.period)) return null;
-  const pts = d.period.map((p, i) => ({ date: p, value: Number(d.value[i]) })).filter((x) => isFinite(x.value));
-  return pts.length ? pts : null;
+/* BLS public API v1 (no key): newest month first, three years of data per series */
+async function blsAll(ids) {
+  const t0 = Date.now();
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 4500);
+    const r = await fetch("https://api.bls.gov/publicAPI/v1/timeseries/data/", { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (compatible; BullRun/1.0)" }, body: JSON.stringify({ seriesid: ids }) });
+    clearTimeout(t);
+    DIAG.push({ url: "api.bls.gov v1", status: r.status, ms: Date.now() - t0 });
+    const j = r.ok ? await r.json() : null;
+    if (!j || j.status !== "REQUEST_SUCCEEDED") { DIAG.push({ bls: j && j.status, msg: j && j.message && String(j.message).slice(0, 120) }); return {}; }
+    const out = {};
+    (j.Results && j.Results.series || []).forEach((s) => {
+      out[s.seriesID] = (s.data || []).filter((d) => /^M(0[1-9]|1[0-2])$/.test(d.period)).map((d) => ({ date: `${d.year}-${d.period.slice(1)}`, value: Number(d.value) })).filter((d) => isFinite(d.value)).reverse();
+    });
+    return out;
+  } catch (e) {
+    DIAG.push({ url: "api.bls.gov v1", error: String(e && (e.name || e.message)), ms: Date.now() - t0 });
+    return {};
+  }
 }
 async function macro() {
   if (macroCache && Date.now() - macroCache.at < MACRO_TTL) return macroCache.body;
-  const [tnx, irx, cpi, un] = await Promise.all([yahoo("^TNX"), yahoo("^IRX"), bls("cu/CUSR0000SA0"), bls("ln/LNS14000000")]);
+  const [tnx, irx, b] = await Promise.all([yahoo("^TNX"), yahoo("^IRX"), blsAll(["CUSR0000SA0", "LNS14000000"])]);
+  const cpi = b.CUSR0000SA0, un = b.LNS14000000;
   const last = (a) => (a && a.length ? a[a.length - 1] : null);
-  const out = { source: "Yahoo Finance (Treasury yields) and U.S. Bureau of Labor Statistics via DBnomics", asOf: new Date().toISOString() };
+  const out = { source: "Yahoo Finance (Treasury yields) and the U.S. Bureau of Labor Statistics", asOf: new Date().toISOString() };
   if (last(tnx)) out.treasury10y = { value: last(tnx).value / 100, date: last(tnx).date, monthAgo: tnx.length > 21 ? tnx[tnx.length - 22].value / 100 : null };
   if (last(irx)) out.tbill3m = { value: last(irx).value / 100, date: last(irx).date };
   if (cpi && cpi.length >= 13) out.inflation = { value: cpi[cpi.length - 1].value / cpi[cpi.length - 13].value - 1, date: cpi[cpi.length - 1].date };
   if (last(un)) out.unemployment = { value: last(un).value / 100, date: last(un).date, prior: un.length > 1 ? un[un.length - 2].value / 100 : null };
-  if (out.treasury10y || out.inflation) macroCache = { at: Date.now(), body: out };
+  if (out.treasury10y && out.inflation) macroCache = { at: Date.now(), body: out };
+  else if (out.treasury10y) macroCache = { at: Date.now() - MACRO_TTL + 15 * 60 * 1000, body: out }; // partial: try the rest again in 15 minutes
   return out;
 }
 

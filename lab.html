@@ -461,7 +461,7 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
             <ol class="ra-steps">
               <li data-k="market"><i></i><span><b>Market data</b> two years of daily prices and swings</span></li>
               <li data-k="analysts"><i></i><span><b>Analysts</b> price targets and estimate changes</span></li>
-              <li data-k="econ"><i></i><span><b>Economics</b> Treasury yield, inflation, jobs</span></li>
+              <li data-k="econ"><i></i><span><b>Economics</b> Treasury yields, inflation, jobs</span></li>
               <li data-k="news"><i></i><span><b>News</b> AI reads this week’s headlines</span></li>
               <li data-k="math"><i></i><span><b>Math</b> 1,000 simulated years</span></li>
             </ol>
@@ -837,7 +837,7 @@ function olFacts(s, j, macro, o, pre){
   }
   if (macro){
     if (macro.treasury10y) f.economy.treasury_10y = +macro.treasury10y.value.toFixed(4);
-    if (macro.fedFunds) f.economy.fed_funds = +macro.fedFunds.value.toFixed(4);
+    if (macro.tbill3m) f.economy.tbill_3m = +macro.tbill3m.value.toFixed(4);
     if (macro.inflation) f.economy.inflation_yoy = +macro.inflation.value.toFixed(3);
     if (macro.unemployment) f.economy.unemployment = +macro.unemployment.value.toFixed(3);
   }
@@ -939,7 +939,7 @@ function renderOL(s, R){
     var dl = el('dl', 'keys');
     function row(k, v){ dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }
     if (m.treasury10y) row('10-year Treasury yield', F.pct(m.treasury10y.value, 2) + ' · ' + dayShort(m.treasury10y.date));
-    if (m.fedFunds) row('Fed funds rate', F.pct(m.fedFunds.value, 2) + ' · ' + monthShort(m.fedFunds.date.slice(0, 7)));
+    if (m.tbill3m) row('3-month Treasury bill', F.pct(m.tbill3m.value, 2) + ' · ' + dayShort(m.tbill3m.date));
     if (m.inflation) row('Inflation (CPI, year over year)', F.pct(m.inflation.value, 1) + ' · ' + monthShort(m.inflation.date.slice(0, 7)));
     if (m.unemployment) row('Unemployment', F.pct(m.unemployment.value, 1) + ' · ' + monthShort(m.unemployment.date.slice(0, 7)));
     eb.appendChild(el('h4', null, 'The economy right now')); eb.appendChild(dl); eb.appendChild(el('p', 'fine', 'Source: ' + m.source + '. The Treasury yield sets the economics view; the rest is context for the AI read.'));

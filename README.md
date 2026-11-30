@@ -17,7 +17,7 @@ Plain HTML, CSS and JavaScript. No framework, no chart library, no build step.
 - `tech-data.js`: saved daily closes (Yahoo Finance) so the pages work offline; the hosted site refreshes them
 - `retail-data.js`: U.S. Census Bureau Advance Retail Sales by store type (via FRED), the Business tab's starting data
 - `netlify/functions/street.mjs`: `/api/street`, Wall Street data from Finnhub, Financial Modeling Prep (price targets, upgrades and downgrades) and Nasdaq.com's public analyst pages (target history and estimate trend, Zacks data, no key)
-- `netlify/functions/insight.mjs`: `/api/insight`, the economy from FRED (10-year Treasury yield, fed funds, inflation, unemployment; no key) and an AI read of a stock's facts (news score, summary, what to watch). The page does the math; the model only scores headlines and explains
+- `netlify/functions/insight.mjs`: `/api/insight`, the economy (10-year Treasury yield and 3-month bill from Yahoo Finance; inflation and unemployment from the Bureau of Labor Statistics via DBnomics; no keys) and an AI read of a stock's facts (news score, summary, what to watch). The page does the math; the model only scores headlines and explains
 - `netlify/functions/agent.mjs`: `/api/agent`, runs one agent step on Groq, Gemini or Claude (whichever key is set), with per-visitor and daily caps
 - `netlify.toml`: functions, the Yahoo Finance price proxy, and the old `/relay` link redirecting to `/agents`
 

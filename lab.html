@@ -841,7 +841,7 @@ function olFacts(s, j, macro, o, pre){
     if (macro.inflation) f.economy.inflation_yoy = +macro.inflation.value.toFixed(3);
     if (macro.unemployment) f.economy.unemployment = +macro.unemployment.value.toFixed(3);
   }
-  pre.views.forEach(function(v){ f.outlook[v.label.toLowerCase().replace(/[^a-z]+/g, '_') + '_view'] = v.label + ': ' + F.pct(v.value, 1, true) + ' a year, weight ' + F.pct(v.share, 0); });
+  pre.views.forEach(function(v){ f.outlook[v.label.toLowerCase().replace(/[^a-z]+/g, '_') + '_view'] = { expected_return_a_year: +v.value.toFixed(3), share_of_blend: +v.share.toFixed(2), how: v.why }; });
   f.outlook.blended_expected_return = +pre.mu.toFixed(3);
   return f;
 }

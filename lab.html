@@ -188,7 +188,7 @@ table.mv td.why{color:var(--muted);font-size:12.5px;white-space:normal;min-width
 .tkeys b{font-variant-numeric:tabular-nums}
 .tkeys div:nth-child(2){text-align:center}.tkeys div:last-child{text-align:right}
 .trange span.l{transform:none}.trange span.r{transform:translateX(-100%)}
-.twin{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.twin{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:14px}
 .twin div{background:var(--paper);border-radius:10px;padding:8px 10px}
 .twin b{display:block;font:700 16px var(--body);font-variant-numeric:tabular-nums}
 .twin span{font-size:11.5px;color:var(--muted)}
@@ -881,10 +881,14 @@ function renderEstimates(j){
 
 /* ---------- TradingView widgets: loaded only when the panel scrolls into view, rebuilt only when the symbol changes */
 var TV = { sym: null, io: null };
-function tvSymbol(s){
+/* TradingView needs the exchange (NASDAQ:AAPL); known for the saved list, from Finnhub's profile for anything added */
+var TVX = { AAPL: 'NASDAQ', MSFT: 'NASDAQ', NVDA: 'NASDAQ', GOOGL: 'NASDAQ', AMZN: 'NASDAQ', META: 'NASDAQ', TSLA: 'NASDAQ', AMD: 'NASDAQ', AVGO: 'NASDAQ', NFLX: 'NASDAQ', COST: 'NASDAQ', QQQ: 'NASDAQ', ORCL: 'NYSE', CRM: 'NYSE', JPM: 'NYSE', SPY: 'AMEX' };
+function exchOf(name){ name = String(name || '').toUpperCase(); return /NASDAQ/.test(name) ? 'NASDAQ' : /ARCA|AMERICAN|AMEX|BATS|CBOE/.test(name) ? 'AMEX' : /NEW YORK|NYSE/.test(name) ? 'NYSE' : ''; }
+function tvSymbol(s, exch){
   if (/^USD\//.test(s.sym)) return 'FX:' + s.sym.replace('/', '');
   if (s.sector === 'Crypto') return 'COINBASE:' + s.sym + 'USD';
-  return s.sym.replace('-', '.');
+  var ex = TVX[s.sym] || exchOf(exch), t = s.sym.replace('-', '.');
+  return ex ? ex + ':' + t : t;
 }
 function tvWidget(box, file, cfg){
   box.textContent = '';
@@ -894,9 +898,12 @@ function tvWidget(box, file, cfg){
   var sc = document.createElement('script'); sc.src = 'https://s3.tradingview.com/external-embedding/' + file; sc.async = true; sc.textContent = JSON.stringify(cfg);
   c.appendChild(sc); box.appendChild(c);
 }
-function tradingView(s){
+function tradingView(s, exch, final){
   var panel = $('p-tv'); panel.hidden = false;
-  var sym = tvSymbol(s); if (TV.sym === sym) return; TV.want = sym;
+  var sym = tvSymbol(s, exch);
+  /* an added ticker with no known exchange: wait for Finnhub's profile (renderStreet calls back with it) */
+  if (sym.indexOf(':') < 0 && !final && HOSTED && ds().real && !NOSTREET[s.sym]) return;
+  if (TV.sym === sym) return; TV.want = sym;
   function load(){
     if (TV.sym === TV.want) return; TV.sym = TV.want;
     tvWidget($('tv-chart'), 'embed-widget-advanced-chart.js', { autosize: true, symbol: TV.sym, interval: 'D', timezone: 'America/New_York', theme: 'light', style: '1', locale: 'en', allow_symbol_change: false, hide_side_toolbar: true, calendar: false, support_host: 'https://www.tradingview.com' });
@@ -908,6 +915,7 @@ function tradingView(s){
 }
 
 function renderStreet(j, s){
+  tradingView(s, j && j.profile && j.profile.exchange, true);
   var panel = $('p-street');
   if (!j || !j.configured){ panel.hidden = true; return; }
   panel.hidden = false;

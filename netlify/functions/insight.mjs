@@ -43,17 +43,21 @@ async function bump(key) {
 }
 
 /* ---------- economy (FRED public CSV, no key) */
+const DIAG = [];
 async function fred(id, months) {
   const from = new Date(Date.now() - months * 31 * 864e5).toISOString().slice(0, 10);
+  const t0 = Date.now();
   try {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 7000);
-    const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`, { signal: ctl.signal, headers: { "user-agent": "BullRun/1.0 (portfolio project)" } });
+    const t = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`, { signal: ctl.signal, headers: { "user-agent": "Mozilla/5.0 (compatible; BullRun/1.0)", accept: "text/csv,*/*" } });
     clearTimeout(t);
+    DIAG.push({ id, status: r.status, ms: Date.now() - t0, type: r.headers.get("content-type") });
     if (!r.ok) return [];
     const rows = (await r.text()).trim().split("\n").slice(1);
     return rows.map((l) => l.split(",")).filter((p) => p.length === 2 && p[1] !== "." && p[1] !== "").map((p) => ({ date: p[0], value: Number(p[1]) })).filter((p) => isFinite(p.value));
-  } catch {
+  } catch (e) {
+    DIAG.push({ id, error: String(e && (e.name || e.message)), ms: Date.now() - t0 });
     return [];
   }
 }
@@ -138,7 +142,11 @@ const SYSTEM = [
 ].join("\n");
 
 export default async (req, context) => {
-  if (req.method === "GET") return json(await macro(), 200, 3600);
+  if (req.method === "GET") {
+    const m = await macro();
+    if (new URL(req.url).searchParams.get("debug")) return json({ ...m, diag: DIAG.slice(-8) });
+    return json(m, 200, m.treasury10y || m.inflation ? 3600 : 0);
+  }
   if (req.method !== "POST") return json({ error: "Use GET or POST." }, 405);
   const p = provider();
   if (!p) return json({ error: "AI is not switched on for this site.", code: "not_configured" }, 503);

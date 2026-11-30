@@ -453,7 +453,7 @@ function marketFacts(sym, fresh, freshIdx){
     'max_drawdown_6m = ' + F.pct(sum.dd.dd),
     '50_day_average = $' + F.price(sma50) + ' (price is ' + (last >= sma50 ? 'above' : 'below') + ')',
     'rsi_14 = ' + rsi.toFixed(0),
-    beta != null ? 'beta_vs_SPY = ' + beta.toFixed(2) : null].filter(Boolean).join('\n');
+    beta != null ? 'beta_vs_SPY_6_months = ' + beta.toFixed(2) : null].filter(Boolean).join('\n');
 }
 
 /* ---------- live run: one call per agent, in order, through /api/agent */

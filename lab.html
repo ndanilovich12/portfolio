@@ -169,6 +169,60 @@ table.mv td.why{color:var(--muted);font-size:12.5px;white-space:normal;min-width
 .st{font:600 11px var(--mono);text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--sky-soft)}
 .st.hit{background:#dff3ea;color:var(--up)}.st.miss{background:#fbe6e9;color:var(--down)}
 /* ---------- Wall Street view ---------- */
+.sblock{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--surface);min-width:0}
+.sblock h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sblock h3 small{font:500 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.sgrid.one{grid-template-columns:minmax(0,1fr);margin-bottom:20px}
+.tgt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:18px 28px;align-items:start}
+@media (max-width:860px){.tgt{grid-template-columns:minmax(0,1fr)}}
+.tgt .big{font:800 34px/1 var(--display);font-stretch:80%}
+.tgt .big small{font:600 13px var(--body);color:var(--muted);margin-left:8px;font-stretch:100%}
+.trange{position:relative;height:30px;margin:26px 4px 0}
+.trange .bar{position:absolute;left:0;right:0;top:14px;height:6px;border-radius:3px;background:linear-gradient(90deg,#f3c5cc,#dcebf9 50%,#bfe5d2)}
+.trange i{position:absolute;top:6px;width:2px;height:22px;background:var(--ink);transform:translateX(-50%)}
+.trange i.now{background:var(--amber);width:3px}
+.trange span{position:absolute;top:-14px;transform:translateX(-50%);font:600 10.5px var(--mono);white-space:nowrap;color:var(--muted)}
+.trange span.now{top:-16px;color:#a85a00}
+.tkeys{display:flex;justify-content:space-between;gap:8px;margin-top:22px;font-size:12px}
+.tkeys span{display:block;color:var(--muted);font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.tkeys b{font-variant-numeric:tabular-nums}
+.tkeys div:nth-child(2){text-align:center}.tkeys div:last-child{text-align:right}
+.trange span.l{transform:none}.trange span.r{transform:translateX(-100%)}
+.twin{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.twin div{background:var(--paper);border-radius:10px;padding:8px 10px}
+.twin b{display:block;font:700 16px var(--body);font-variant-numeric:tabular-nums}
+.twin span{font-size:11.5px;color:var(--muted)}
+.thist svg{display:block;width:100%;height:auto;overflow:visible}
+.chg{list-style:none;margin:0;padding:0;font-size:13px}
+.chg li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 10px;padding:7px 0;border-top:1px solid var(--line);align-items:baseline}
+.chg li:first-child{border-top:0;padding-top:0}
+.chg time{color:var(--muted);font:500 11.5px var(--mono)}
+.chg b{font-weight:650}
+.chg .g{color:var(--muted);font-size:12.5px;grid-column:2/3}
+.chg .a{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:3px 7px;border-radius:999px;background:var(--sky-soft);color:var(--navy-2);grid-row:1/3;grid-column:3;align-self:center;white-space:nowrap}
+.chg .a.up{background:#dff3ea;color:var(--up)}.chg .a.down{background:#fbe6e9;color:var(--down)}
+.etr{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.etr th{font:600 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+.etr th:first-child,.etr td:first-child{text-align:left}
+.etr td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+.etr td:first-child{font-weight:600}
+.rl{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:4px 0 2px;min-width:80px}
+.rl i{display:block;height:100%}
+.method{margin-top:14px;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.method summary{cursor:pointer;color:var(--blue);font-weight:600;width:max-content;max-width:100%}
+.method ul{margin:8px 0 0;padding-left:18px;color:var(--ink)}.method li{margin:3px 0}
+.srcs{font-size:11.5px;color:var(--muted);margin-top:12px}
+/* TradingView */
+.tv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.tv{grid-template-columns:minmax(0,1fr)}}
+.tvbox{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);min-height:200px;position:relative}
+.tvbox.chart{height:480px}.tvbox.ta{height:480px}
+@media (max-width:900px){.tvbox.chart{height:380px}.tvbox.ta{height:440px}}
+.tvbox .tradingview-widget-container{height:100%}
+.tvbox .tradingview-widget-container__widget{height:calc(100% - 26px)}
+.tradingview-widget-copyright{font-size:11px;color:var(--muted);padding:4px 10px;line-height:18px}
+.tradingview-widget-copyright a{color:var(--blue);text-decoration:none}
+.tvwait{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 26px}
 @media (max-width:760px){.sgrid{grid-template-columns:minmax(0,1fr)}}
 .recbar{display:grid;grid-template-columns:62px minmax(0,1fr) 34px;align-items:center;gap:8px;font-size:12.5px;margin-bottom:6px}
@@ -333,13 +387,27 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
         <div class="kpis" id="m-kpis"></div>
         <div class="panel"><h2 id="c-title">Price</h2><p class="sub" id="c-sub"></p><div id="c-main"></div></div>
         <div class="panel street" id="p-street" hidden>
-          <h2>Wall Street view</h2><p class="sub" id="s-sub">Analyst ratings, earnings history and the week’s headlines.</p>
+          <h2>Wall Street view</h2><p class="sub" id="s-sub">What professional analysts expect, and how those expectations have changed.</p>
+          <div class="sgrid one"><section class="sblock" id="s-tgtbox" hidden><h3>Analyst price targets <small id="s-tgtsrc"></small></h3><div class="tgt"><div id="s-tgt"></div><div class="thist" id="s-thist"></div></div></section></div>
           <div class="sgrid">
-            <section><h3>Analyst ratings</h3><div id="s-recs"></div></section>
-            <section><h3>Earnings: estimate vs. actual</h3><div id="s-eps"></div></section>
-            <section><h3>Key numbers</h3><dl class="keys" id="s-keys"></dl></section>
-            <section><h3>Headlines this week</h3><ul class="news" id="s-news"></ul></section>
+            <section class="sblock" id="s-chgbox" hidden><h3>Upgrades and downgrades <small id="s-chgsrc"></small></h3><ul class="chg" id="s-chg"></ul></section>
+            <section class="sblock" id="s-etbox" hidden><h3>EPS estimate trend <small>Nasdaq · Zacks data</small></h3><div id="s-et"></div></section>
+            <section class="sblock"><h3>Analyst ratings <small>Finnhub</small></h3><div id="s-recs"></div></section>
+            <section class="sblock"><h3>Earnings: estimate vs. actual <small>Finnhub</small></h3><div id="s-eps"></div></section>
+            <section class="sblock"><h3>Key numbers <small>Finnhub</small></h3><dl class="keys" id="s-keys"></dl></section>
+            <section class="sblock"><h3>Headlines this week <small>Finnhub</small></h3><ul class="news" id="s-news"></ul></section>
           </div>
+          <details class="method"><summary>How to read this, and its limits</summary><ul>
+            <li>Price targets are where analysts think the stock will trade in about 12 months. The chart shows how the average target moved next to the actual price: targets often follow the price rather than lead it.</li>
+            <li>Ratings and targets come from analysts at banks and research firms. Some of those firms do business with the companies they cover.</li>
+            <li>The EPS estimate trend shows whether analysts have raised or cut their earnings forecasts recently. It describes opinions, not results.</li>
+            <li>Nothing on this page is a recommendation to buy or sell. Data can be delayed or wrong; check the sources before relying on it.</li>
+          </ul></details>
+          <p class="srcs" id="s-srcs"></p>
+        </div>
+        <div class="panel" id="p-tv" hidden>
+          <h2>TradingView</h2><p class="sub">An interactive chart and TradingView’s own technical summary (moving averages and oscillators), shown next to Bull Run’s numbers so you can compare. Provided by TradingView.</p>
+          <div class="tv"><div class="tvbox chart" id="tv-chart"><div class="tvwait">Loading chart…</div></div><div class="tvbox ta" id="tv-ta"><div class="tvwait">Loading technical summary…</div></div></div>
         </div>
         <div class="panel" id="p-vol"><h2>Volume</h2><p class="sub">Shares or units traded per day. Green bars are days the price closed up, red bars days it closed down.</p><div id="c-vol"></div></div>
         <div class="panel" id="p-moves"><h2>Biggest moves</h2><p class="sub">The largest one-day gains and drops in this range, marked on the price chart.</p><div class="mvwrap"><table class="mv" id="m-moves"></table></div></div>
@@ -559,7 +627,7 @@ function renderSingle(){
   $('m-title').textContent = s.sym; $('m-name').textContent = s.name + ' · ' + s.sector;
   var mlg = $('m-logo'); mlg.textContent = ''; mlg.appendChild(logo(s, 'l')); mlg.hidden = false; $('m-px').hidden = false; pxBlock($('m-px'), s); $('m-fc').hidden = !d.real;
   var un = s.unit || '', pf = function(v){ return un + F.price(v); };
-  var beta = idx ? S.beta(S.returns(close), S.returns(idx.close.slice(from))) : null;
+  var beta = idx ? betaVs(s, idx, dates[0]) : null; /* matched by date, so fresh prices and the saved index line up */
   var k = [
     { l: 'Last', v: (s.unit || '') + F.price(sum.last), s: (sum.day >= 0 ? '▲ ' : '▼ ') + F.pct(Math.abs(sum.day), 2) + ' on the day' },
     { l: 'Return, ' + rangeLabel(), v: F.pct(sum.ret, 1, true), cls: sum.ret >= 0 ? 'up' : 'down', s: (s.unit || '') + F.price(close[0]) + ' → ' + (s.unit || '') + F.price(sum.last) },
@@ -567,7 +635,7 @@ function renderSingle(){
     { l: 'Max drawdown', v: F.pct(sum.dd.dd), s: 'worst peak-to-trough drop' },
     { l: 'Return per unit of risk', v: isFinite(sum.rr) ? sum.rr.toFixed(2) : '–', s: 'annualized return ÷ volatility' }
   ];
-  if (beta != null) k.push({ l: 'Beta vs ' + idx.sym, v: beta.toFixed(2), s: 'sensitivity to the benchmark' });
+  if (beta != null) k.push({ l: 'Beta vs ' + idx.sym + ', ' + rangeLabel(), v: beta.toFixed(2), s: 'daily moves in this range' });
   kpi($('m-kpis'), k);
   $('c-title').textContent = 'Price'; $('c-sub').textContent = F.date(dates[0]) + ' to ' + F.date(dates[dates.length-1]) + (d.real ? ' · ' + d.source : '');
   var series = [{ name: s.sym + ' close', color: 'var(--ink)', values: close, width: 2.25, area: true, areaColor: '#2a6fdb', areaTop: M.o.boll ? 0.1 : 0.28, fmt: pf }];
@@ -613,6 +681,7 @@ function renderSingle(){
   if (sum.dd.dd < -0.005) R.push({ tone: 'down', text: 'The worst stretch in this window was a ' + F.pct(Math.abs(sum.dd.dd)) + ' drop from ' + F.date(dates[sum.dd.peak]) + ' to ' + F.date(dates[sum.dd.trough]) + '.', math: u + F.price(close[sum.dd.trough]) + ' ÷ ' + u + F.price(close[sum.dd.peak]) + ' − 1 = ' + F.pct(sum.dd.dd, 2) });
   readList($('m-read'), R);
   renderOutlook(s, d);
+  tradingView(s);
 }
 
 /* =====================================================  OUTLOOK + WALL STREET
@@ -709,14 +778,143 @@ function drawCalls(calls){
   });
   var tl = $('o-tilt'), net = up - dn;
   tl.className = 'tilt' + (net >= 2 ? ' up' : net <= -2 ? ' down' : '');
-  tl.textContent = (net >= 2 ? 'Leaning positive' : net <= -2 ? 'Leaning negative' : 'Mixed') + ' · ' + up + ' up, ' + dn + ' down of ' + scored;
+  tl.textContent = up + ' of ' + scored + ' signals positive · ' + dn + ' negative';
 }
+
+/* ---------- Wall Street extras: price targets, target history, rating changes, estimate trend */
+function money(v){ return '$' + F.price(v); }
+function monthEndClose(s, key){ /* key 'YYYY-MM' → last close in that month */
+  var y = +key.slice(0, 4), m = +key.slice(5, 7) - 1, v = null;
+  for (var i = 0; i < s.close.length; i++){ var d = s.dates[i]; if (d.getUTCFullYear() === y && d.getUTCMonth() === m) v = s.close[i]; }
+  return v;
+}
+function renderTargets(j, s){
+  var box = $('s-tgtbox'), th = j.targetHistory, t = j.target, last = s.close[s.close.length - 1];
+  var avg = t && t.consensus ? t.consensus : th && th.now ? th.now.avg : null, lo = t && t.low ? t.low : th && th.now ? th.now.low : null, hi = t && t.high ? t.high : th && th.now ? th.now.high : null;
+  box.hidden = !avg; if (!avg) return;
+  var src = []; if (t && t.consensus) src.push('FMP'); if (th) src.push('Nasdaq · Zacks'); $('s-tgtsrc').textContent = src.join(' + ');
+  var L1 = $('s-tgt'); L1.textContent = '';
+  var up = avg / last - 1, big = el('div', 'big', money(avg)); big.appendChild(el('small', null, 'average 12-month target'));
+  L1.appendChild(big);
+  var n = th && th.now ? th.now.buy + th.now.hold + th.now.sell : null;
+  L1.appendChild(el('p', 'sub', (up >= 0 ? F.pct(up, 1, true) + ' above' : F.pct(-up, 1) + ' below') + ' today’s ' + money(last) + (n ? ' · ' + n + ' analysts' : '') + '. Targets are opinions, not forecasts the stock has to meet.'));
+  if (lo && hi && hi > lo){
+    var mn = Math.min(lo, last), mx = Math.max(hi, last), pos = function(v){ return ((v - mn) / (mx - mn) * 100).toFixed(1) + '%'; };
+    var r = el('div', 'trange'); r.appendChild(el('div', 'bar'));
+    [lo, avg, hi].forEach(function(v){ var i = el('i'); i.style.left = pos(v); r.appendChild(i); });
+    var ni = el('i', 'now'); ni.style.left = pos(last); r.appendChild(ni);
+    var tp = (last - mn) / (mx - mn), ns = el('span', 'now' + (tp > 0.8 ? ' r' : tp < 0.2 ? ' l' : ''), 'Today ' + money(last)); ns.style.left = pos(last); r.appendChild(ns);
+    L1.appendChild(r);
+    var kl = el('div', 'tkeys'); [['Low', lo], ['Average', avg], ['High', hi]].forEach(function(p){ var d = el('div'); d.appendChild(el('span', null, p[0])); d.appendChild(el('b', null, money(p[1]))); kl.appendChild(d); }); L1.appendChild(kl);
+  }
+  if (j.targetWindows && j.targetWindows.length){
+    var w = el('div', 'twin');
+    j.targetWindows.forEach(function(x){ var d = el('div'); d.appendChild(el('span', null, 'New targets, ' + x.label.toLowerCase())); d.appendChild(el('b', null, money(x.avg))); d.appendChild(el('span', null, x.count + ' target' + (x.count === 1 ? '' : 's') + ' set')); w.appendChild(d); });
+    L1.appendChild(w);
+  }
+  /* history chart: average target vs. the actual month-end price, with rating mix underneath */
+  var H = $('s-thist'); H.textContent = '';
+  if (!th || th.months.length < 3) return;
+  var ms = th.months.map(function(m, i, a){ var o = { month: m.month, target: m.target, buy: m.buy, hold: m.hold, sell: m.sell, price: monthEndClose(s, m.month) }; if (i === a.length - 1 && th.now){ o.buy = th.now.buy; o.hold = th.now.hold; o.sell = th.now.sell; o.price = last; } return o; });
+  var W = Math.max(300, Math.min(720, Math.round(H.clientWidth) || 560)), CH = W < 420 ? 150 : 170, BH = 34, PADL = 4, PADR = 46, top = 10, nM = ms.length;
+  var vals = []; ms.forEach(function(m){ vals.push(m.target); if (m.price != null) vals.push(m.price); });
+  var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals), pad = (vmax - vmin) * 0.1 || 1; vmin -= pad; vmax += pad;
+  var x = function(i){ return PADL + (i + 0.5) / nM * (W - PADL - PADR); }, y = function(v){ return top + (1 - (v - vmin) / (vmax - vmin)) * (CH - top - 18); };
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + (CH + BH + 20) + '" role="img" aria-label="Average analyst price target by month compared with the stock price">';
+  L.niceTicks(vmin, vmax, 4).forEach(function(t){ if (t < vmin || t > vmax) return; svg += '<line x1="' + PADL + '" x2="' + (W - PADR) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '" stroke="#e3e8ef"/><text x="' + (W - PADR + 6) + '" y="' + (y(t) + 4).toFixed(1) + '" font-family="IBM Plex Mono,monospace" font-size="10.5" fill="#5d6878">$' + Math.round(t) + '</text>'; });
+  function path(key){ var d = ''; ms.forEach(function(m, i){ if (m[key] == null) return; d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(m[key]).toFixed(1); }); return d; }
+  svg += '<path d="' + path('price') + '" fill="none" stroke="#0a1e3f" stroke-width="2"/><path d="' + path('target') + '" fill="none" stroke="#2a6fdb" stroke-width="2.2" stroke-dasharray="5 4"/>';
+  ms.forEach(function(m, i){ svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(m.target).toFixed(1) + '" r="2.6" fill="#2a6fdb"/>'; if (m.price != null) svg += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(m.price).toFixed(1) + '" r="2.4" fill="#0a1e3f"/>'; });
+  var bw = (W - PADL - PADR) / nM * 0.7, by = CH + 4;
+  ms.forEach(function(m, i){
+    var tot = m.buy + m.hold + m.sell || 1, x0 = x(i) - bw / 2, acc = 0;
+    [[m.buy, '#62b98f'], [m.hold, '#c3ccd8'], [m.sell, '#ef8f9b']].forEach(function(p){ var w = p[0] / tot * bw; if (w > 0) svg += '<rect x="' + (x0 + acc).toFixed(1) + '" y="' + by + '" width="' + w.toFixed(1) + '" height="10" fill="' + p[1] + '"/>'; acc += w; });
+    if (i % (W < 420 ? 3 : 2) === (nM - 1) % (W < 420 ? 3 : 2)) svg += '<text x="' + x(i).toFixed(1) + '" y="' + (by + 26) + '" font-family="IBM Plex Mono,monospace" font-size="10" fill="#5d6878" text-anchor="middle">' + monthShort(m.month) + '</text>';
+    svg += '<rect x="' + (x(i) - (W - PADL - PADR) / nM / 2).toFixed(1) + '" y="0" width="' + ((W - PADL - PADR) / nM).toFixed(1) + '" height="' + (CH + 16) + '" fill="transparent"><title>' + monthShort(m.month) + ': average target ' + money(m.target) + (m.price != null ? ', price ' + money(m.price) : '') + ' · ' + m.buy + ' buy, ' + m.hold + ' hold, ' + m.sell + ' sell</title></rect>';
+  });
+  svg += '</svg>';
+  H.innerHTML = svg;
+  var lg = el('div', 'legend'); [['Average target', '#2a6fdb'], [s.sym + ' price (month end)', '#0a1e3f'], ['Buy', '#62b98f'], ['Hold', '#c3ccd8'], ['Sell', '#ef8f9b']].forEach(function(c){ var sp = el('span', null, c[0]); sp.style.setProperty('--c', c[1]); lg.appendChild(sp); }); H.appendChild(lg);
+  var first = ms[0], lastM = ms[ms.length - 1];
+  if (first.price != null){
+    var tCh = lastM.target / first.target - 1, pCh = lastM.price / first.price - 1;
+    H.appendChild(el('p', 'fine', 'Since ' + monthShort(first.month) + ', the average target moved ' + F.pct(tCh, 0, true) + ' while the price moved ' + F.pct(pCh, 0, true) + '. Hover or tap a month for its numbers.'));
+  }
+}
+function renderChanges(j){
+  var box = $('s-chgbox'), list = j.changes || []; box.hidden = !list.length; if (!list.length) return;
+  $('s-chgsrc').textContent = j.changesSource || '';
+  var ul = $('s-chg'); ul.textContent = '';
+  var since = Date.now() - 30 * 864e5, ups = 0, downs = 0;
+  list.slice(0, 8).forEach(function(c){
+    var a = String(c.action || ''), cls = /up/i.test(a) ? 'up' : /down/i.test(a) ? 'down' : '';
+    var t = new Date(c.date + 'T00:00:00Z'); if (t.getTime() >= since){ if (cls === 'up') ups++; if (cls === 'down') downs++; }
+    var li = el('li'); li.appendChild(el('time', null, isNaN(t) ? c.date : shortDate(t))); li.appendChild(el('b', null, c.firm));
+    li.appendChild(el('span', 'a' + (cls ? ' ' + cls : ''), a || 'Rating'));
+    li.appendChild(el('span', 'g', c.from && c.from !== c.to ? c.from + ' → ' + c.to : c.to || '')); ul.appendChild(li);
+  });
+  ul.parentNode.querySelector('.fine') && ul.parentNode.removeChild(ul.parentNode.querySelector('.fine'));
+  ul.parentNode.appendChild(el('p', 'fine', 'Last 30 days in this list: ' + ups + ' upgrade' + (ups === 1 ? '' : 's') + ', ' + downs + ' downgrade' + (downs === 1 ? '' : 's') + '. “Reiterated” means the firm repeated its rating.'));
+}
+function renderEstimates(j){
+  var et = j.estimateTrend, box = $('s-etbox'); box.hidden = !et; if (!et) return;
+  var b = $('s-et'); b.textContent = '';
+  var t = el('table', 'etr'), hr = el('tr'); ['Period', 'EPS now', '1 wk ago', '1 mo ago', 'Revisions'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+  var thd = el('thead'); thd.appendChild(hr); t.appendChild(thd); var tb = el('tbody');
+  [et.quarter, et.year].forEach(function(r){
+    if (!r || r.now == null) return;
+    var tr = el('tr'); tr.appendChild(el('td', null, r.label));
+    tr.appendChild(el('td', null, '$' + r.now.toFixed(2)));
+    tr.appendChild(el('td', null, r.weekAgo != null ? '$' + r.weekAgo.toFixed(2) : '–'));
+    var ch = r.monthAgo ? r.now / r.monthAgo - 1 : null;
+    tr.appendChild(el('td', null, (r.monthAgo != null ? '$' + r.monthAgo.toFixed(2) : '–') + (ch != null && Math.abs(ch) >= 0.001 ? ' (' + F.pct(ch, 1, true) + ')' : '')));
+    var td = el('td'), tot = (r.raised || 0) + (r.lowered || 0);
+    td.appendChild(el('div', null, r.raised + ' up · ' + r.lowered + ' down'));
+    if (tot){ var bar = el('div', 'rl'), a = el('i'), d = el('i'); a.style.width = (r.raised / tot * 100) + '%'; a.style.background = '#62b98f'; d.style.width = (r.lowered / tot * 100) + '%'; d.style.background = '#ef8f9b'; bar.appendChild(a); bar.appendChild(d); td.appendChild(bar); }
+    tr.appendChild(td); tb.appendChild(tr);
+  });
+  t.appendChild(tb); b.appendChild(t);
+  var q = et.quarter, msg = '';
+  if (q && q.monthAgo){ var c = q.now / q.monthAgo - 1; msg = Math.abs(c) < 0.005 ? 'Next-quarter estimates have barely moved in a month.' : 'Next-quarter estimates are ' + (c > 0 ? 'up ' : 'down ') + F.pct(Math.abs(c), 1) + ' in a month: analysts have been ' + (c > 0 ? 'raising' : 'cutting') + ' their numbers.'; }
+  b.appendChild(el('p', 'fine', msg + ' Revisions count how many analysts raised or lowered their estimate recently.'));
+}
+
+/* ---------- TradingView widgets: loaded only when the panel scrolls into view, rebuilt only when the symbol changes */
+var TV = { sym: null, io: null };
+function tvSymbol(s){
+  if (/^USD\//.test(s.sym)) return 'FX:' + s.sym.replace('/', '');
+  if (s.sector === 'Crypto') return 'COINBASE:' + s.sym + 'USD';
+  return s.sym.replace('-', '.');
+}
+function tvWidget(box, file, cfg){
+  box.textContent = '';
+  var c = el('div', 'tradingview-widget-container'), w = el('div', 'tradingview-widget-container__widget'), cp = el('div', 'tradingview-widget-copyright');
+  var a = el('a', null, 'Chart and technical summary by TradingView'); a.href = 'https://www.tradingview.com/'; a.target = '_blank'; a.rel = 'noopener nofollow'; cp.appendChild(a);
+  c.appendChild(w); c.appendChild(cp);
+  var sc = document.createElement('script'); sc.src = 'https://s3.tradingview.com/external-embedding/' + file; sc.async = true; sc.textContent = JSON.stringify(cfg);
+  c.appendChild(sc); box.appendChild(c);
+}
+function tradingView(s){
+  var panel = $('p-tv'); panel.hidden = false;
+  var sym = tvSymbol(s); if (TV.sym === sym) return; TV.want = sym;
+  function load(){
+    if (TV.sym === TV.want) return; TV.sym = TV.want;
+    tvWidget($('tv-chart'), 'embed-widget-advanced-chart.js', { autosize: true, symbol: TV.sym, interval: 'D', timezone: 'America/New_York', theme: 'light', style: '1', locale: 'en', allow_symbol_change: false, hide_side_toolbar: true, calendar: false, support_host: 'https://www.tradingview.com' });
+    tvWidget($('tv-ta'), 'embed-widget-technical-analysis.js', { interval: '1D', width: '100%', height: '100%', isTransparent: true, symbol: TV.sym, showIntervalTabs: true, displayMode: 'single', locale: 'en', colorTheme: 'light' });
+  }
+  if (!('IntersectionObserver' in window)) return load();
+  if (!TV.io){ TV.io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) load(); }, { rootMargin: '300px 0px' }); TV.io.observe(panel); }
+  else { var r = panel.getBoundingClientRect(); if (r.top < innerHeight + 300 && r.bottom > -300) load(); }
+}
+
 function renderStreet(j, s){
   var panel = $('p-street');
   if (!j || !j.configured){ panel.hidden = true; return; }
   panel.hidden = false;
   var when = new Date(j.asOf);
-  $('s-sub').textContent = 'Live from ' + j.sources.join(' and ') + ' · updated ' + when.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.';
+  $('s-sub').textContent = 'What professional analysts expect for ' + s.sym + ', and how those expectations have changed.';
+  $('s-srcs').textContent = 'Sources: ' + j.sources.join(', ') + '. Updated ' + when.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '. Not investment advice.';
+  renderTargets(j, s); renderChanges(j); renderEstimates(j);
   /* analyst ratings, newest month first */
   var rb = $('s-recs'); rb.textContent = '';
   var COLS = [['strongBuy','Strong buy','#0b7a53'],['buy','Buy','#62b98f'],['hold','Hold','#c3ccd8'],['sell','Sell','#ef8f9b'],['strongSell','Strong sell','#c21f38']];
@@ -753,7 +951,7 @@ function renderStreet(j, s){
   row('Revenue growth (yr)', m.revenueGrowth != null ? (m.revenueGrowth >= 0 ? '+' : '') + m.revenueGrowth.toFixed(1) + '%' : null);
   row('Net margin', m.netMargin != null ? m.netMargin.toFixed(1) + '%' : null);
   row('Dividend yield', m.dividendYield != null ? m.dividendYield.toFixed(2) + '%' : null);
-  row('Beta', m.beta != null ? m.beta.toFixed(2) : null);
+  row('Beta (long-term)', m.beta != null ? m.beta.toFixed(2) : null);
   if (m.low52 != null && m.high52 != null && m.high52 > m.low52){
     row('52-week range', '$' + F.price(m.low52) + ' – $' + F.price(m.high52));
     var rg = el('div', 'range52'), mk = el('i'); mk.style.left = Math.max(0, Math.min(100, (last - m.low52) / (m.high52 - m.low52) * 100)) + '%'; mk.title = 'Today: $' + F.price(last); rg.appendChild(mk); kb.appendChild(rg);
@@ -810,7 +1008,7 @@ function renderCompare(){
   kpi($('m-kpis'), perf.map(function(p){ return { l: p.sym + ' return, ' + rangeLabel(), v: F.pct(p.sum.ret, 1, true), cls: p.sum.ret >= 0 ? 'up' : 'down', s: 'volatility ' + F.pct(p.sum.vol) + ' · drawdown ' + F.pct(p.sum.dd.dd) }; }));
   $('c-title').textContent = 'Relative performance'; $('c-sub').textContent = 'Indexed to 100 at ' + F.date(dates[0]) + '. Pick two to four names in the watchlist.';
   L.lineChart($('c-main'), { dates: dates, series: series, height: 380, endLabels: true, animate: ANIM, yFmt: function(v){ return v.toFixed(0); }, refs: [{ y: 100 }], label: 'Relative performance of ' + picks.join(', ') });
-  $('p-vol').hidden = true; $('p-rsi').hidden = true; $('p-moves').hidden = true; $('p-out').hidden = true; $('p-street').hidden = true;
+  $('p-vol').hidden = true; $('p-rsi').hidden = true; $('p-moves').hidden = true; $('p-out').hidden = true; $('p-street').hidden = true; $('p-tv').hidden = true;
   var sorted = perf.slice().sort(function(a,b){ return b.sum.ret - a.sum.ret; }), best = sorted[0], worst = sorted[sorted.length-1], R = [];
   R.push({ tone: best.sum.ret >= 0 ? 'up' : 'down', text: best.sym + ' led over the last ' + rangeLabel() + ' at ' + F.pct(best.sum.ret, 1, true) + '. ' + worst.sym + ' trailed at ' + F.pct(worst.sum.ret, 1, true) + '.', math: 'last price ÷ first price in the window − 1, for each name' });
   var eff = perf.slice().sort(function(a,b){ return b.sum.rr - a.sum.rr; })[0];
@@ -960,7 +1158,7 @@ var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 function clamp01(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
 function fcSeries(){ return real.series[FC.sym] || real.series[real.order[0]]; }
 function horizon(){ return FC.steps === 63 ? 'three months' : FC.steps === 126 ? 'six months' : 'year'; }
-function betaVs(a, b){ var ma = retMap(a, 0), mb = retMap(b, 0), x = [], y = []; Object.keys(ma).forEach(function(k){ if (k in mb){ x.push(ma[k]); y.push(mb[k]); } }); return x.length > 20 ? S.beta(x, y) : 1; }
+function betaVs(a, b, since){ var ma = retMap(a, 0), mb = retMap(b, 0), x = [], y = [], t0 = since ? since.getTime() : -Infinity; Object.keys(ma).forEach(function(k){ if (+k > t0 && k in mb){ x.push(ma[k]); y.push(mb[k]); } }); return x.length > 20 ? S.beta(x, y) : (since ? null : 1); }
 function usd(v){ return '$' + F.price(v); }
 function usd0(v){ return v >= 100 ? '$' + F.num(v, 0) : usd(v); }
 

@@ -566,7 +566,7 @@ function addMsg(from, to, text, cls, meta){
 }
 function callAgent(r, task, inbox, tries){
   tries = tries || 0;
-  return fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ goal: TEAM.brief.goal || task, task: task, material: $('r-mat').value.trim().slice(0, 4000), role: { name: r.name, job: r.job, rules: r.rules, output: r.output }, inbox: inbox }) })
+  return fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ goal: TEAM.brief.goal || task, task: task, material: $('r-mat').value.trim().slice(0, 4000), team: TEAM.agents.map(function(x){ return x.name; }), role: { name: r.name, job: r.job, rules: r.rules, output: r.output }, inbox: inbox }) })
     .then(function(res){ return res.json().catch(function(){ return null; }).then(function(j){
       /* the free model allows a set number of tokens per minute: wait it out and continue */
       if (res.status === 429 && j && j.code === 'rate_limit' && tries < 4){

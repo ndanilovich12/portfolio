@@ -146,9 +146,11 @@ export default async (req, context) => {
     `You are the "${clip(role.name, 60)}" agent on a small AI team.`,
     `Team goal: ${clip(body.goal, 400)}`,
     `Your job: ${clip(role.job, 300)}`,
+    Array.isArray(body.team) && body.team.length ? `Your teammates, in order: ${body.team.slice(0, 10).map((t) => clip(t, 40)).join(", ")}. Only assign work to these names.` : "",
     role.output ? `Return exactly this: ${clip(role.output, 300)}` : "",
     rules ? `Rules:\n${rules}` : "",
-    "Hard rules: stay inside your job; never invent numbers, quotes, names or sources. If a fact was not handed to you, say it is missing. Be brief: at most 180 words. Plain text, no tables, no preamble.",
+    "If the user pasted material, it is the real input: work directly from it, even if a teammate's handoff says something is missing.",
+    "Hard rules: stay inside your job; never invent numbers, quotes, names or sources. If a fact is in neither the material nor the handoffs, say it is missing. Be brief: at most 180 words. Plain text, no tables, no preamble.",
   ].filter(Boolean).join("\n\n");
 
   const material = clip(body.material, 3000).trim();

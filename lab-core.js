@@ -141,28 +141,37 @@
      economics: CAPM = 10-year Treasury yield + beta × 5% equity premium
      analysts:  average 12-month target vs. today, counted at 60% (targets run optimistic on average)
      history:   the last 12 months, pulled 80% of the way back toward the economics view
-     news + estimates: economics view nudged by AI-scored headlines (±3%) and EPS estimate revisions (±3%) */
+     news + estimates: economics view nudged by AI-scored headlines (±5%) and EPS estimate revisions (±4%)
+     weights: economics 30%, analysts 27%, price history 18%, news + estimates 25% (re-spread if one is missing) */
   Lab.ERP = 0.05;
+  /* forward volatility: half the last year, a quarter the last two years, a quarter a long-run level for a stock with this beta.
+     Extreme recent swings fade toward normal, the way option markets price them. */
+  Lab.volTarget = function (close, beta) {
+    var r1 = st.returns(close.slice(-253)), r2 = st.returns(close.slice(-505));
+    var v1 = st.std(r1) * Math.sqrt(252), v2 = st.std(r2) * Math.sqrt(252), b = beta != null && isFinite(beta) ? Math.max(0.5, Math.min(2, beta)) : 1;
+    var anchor = Math.max(0.16, Math.min(0.40, 0.22 + 0.12 * (b - 1)));
+    return { vol: 0.5 * v1 + 0.25 * v2 + 0.25 * anchor, v1: v1, v2: v2, anchor: anchor };
+  };
   Lab.outlook = function (o) {
     var clip = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, views = [];
     var beta = o.beta != null && isFinite(o.beta) ? clip(o.beta, 0.5, 2) : 1, rf = o.rf != null && isFinite(o.rf) ? o.rf : 0.042;
     var econ = rf + beta * Lab.ERP;
-    views.push({ key: 'econ', label: 'Economics', value: econ, weight: 0.35,
+    views.push({ key: 'econ', label: 'Economics', value: econ, weight: 0.30,
       why: (o.rf != null ? fmt.pct(rf, 2) + ' 10-year Treasury yield' : 'about 4.2% risk-free rate') + ' + beta ' + beta.toFixed(2) + ' × ' + fmt.pct(Lab.ERP, 0) + ' stock-market premium' });
     if (o.target && o.price) {
       var implied = o.target / o.price - 1, counted = clip(implied * 0.6, -0.4, 0.6);
-      views.push({ key: 'analysts', label: 'Analysts', value: counted, weight: 0.30,
+      views.push({ key: 'analysts', label: 'Analysts', value: counted, weight: 0.27,
         why: 'average target ' + fmt.money(o.target) + ' is ' + fmt.pct(implied, 1, true) + ' from today; counted at 60% because targets run high on average' });
     }
     if (o.close && o.close.length > 253) {
       var c = o.close, trail = c[c.length - 1] / c[c.length - 253] - 1, hist = econ + 0.2 * (trail - econ);
-      views.push({ key: 'history', label: 'Price history', value: hist, weight: 0.20,
+      views.push({ key: 'history', label: 'Price history', value: hist, weight: 0.18,
         why: 'last 12 months ' + fmt.pct(trail, 1, true) + ', mostly pulled back toward the economics view (past returns rarely repeat)' });
     }
     var tilts = [], adj = 0;
-    if (o.revision != null && isFinite(o.revision)) { var rv = clip(o.revision * 2, -0.03, 0.03); adj += rv; tilts.push('EPS estimates ' + fmt.pct(o.revision, 1, true) + ' in a month (' + fmt.pct(rv, 1, true) + ')'); }
-    if (o.news != null && isFinite(o.news)) { var nv = clip(o.news, -1, 1) * 0.03; adj += nv; tilts.push('AI news score ' + (o.news >= 0 ? '+' : '') + o.news.toFixed(2) + ' (' + fmt.pct(nv, 1, true) + ')'); }
-    if (tilts.length) views.push({ key: 'news', label: 'News + estimates', value: econ + adj, weight: 0.15, why: 'economics view adjusted for ' + tilts.join(' and ') });
+    if (o.revision != null && isFinite(o.revision)) { var rv = clip(o.revision * 2, -0.04, 0.04); adj += rv; tilts.push('EPS estimates ' + fmt.pct(o.revision, 1, true) + ' in a month (' + fmt.pct(rv, 1, true) + ')'); }
+    if (o.news != null && isFinite(o.news)) { var nv = clip(o.news, -1, 1) * 0.05; adj += nv; tilts.push('AI news score ' + (o.news >= 0 ? '+' : '') + o.news.toFixed(2) + ' (' + fmt.pct(nv, 1, true) + ')'); }
+    if (tilts.length) views.push({ key: 'news', label: 'News + estimates', value: econ + adj, weight: 0.25, why: 'economics view adjusted for ' + tilts.join(' and ') });
     var wsum = 0, mu = 0; views.forEach(function (v) { wsum += v.weight; }); views.forEach(function (v) { v.share = v.weight / wsum; mu += v.share * v.value; });
     return { views: views, mu: clip(mu, -0.25, 0.35), muRaw: mu, beta: beta, rf: rf };
   };
@@ -394,14 +403,17 @@
     var own = Math.pow(s0 / close[0], ppy / n) - 1, ownC = Math.max(-0.25, Math.min(0.35, own));
     var beta = o.beta == null || !isFinite(o.beta) ? 1 : Math.max(0.5, Math.min(2, o.beta)), mkt = 0.07 * beta;
     var drift = o.drift != null && isFinite(o.drift) ? o.drift : 0.5 * ownC + 0.5 * mkt, dDaily = Math.pow(1 + drift, 1 / ppy) - 1;
-    var recent = st.std(ret.slice(-30)), k0 = Math.max(0.6, Math.min(1.8, recent / (sd || 1)));
+    var recent = st.std(ret.slice(-30)), k0 = Math.max(0.75, Math.min(1.3, recent / (sd || 1)));
+    /* volatility target: scale the replayed moves so the year's swings match o.volTarget (annual) when given */
+    var vs = o.volTarget && sd ? Math.max(0.4, Math.min(1.6, o.volTarget / (sd * Math.sqrt(ppy)))) : 1;
+    if (vs !== 1) shocks = shocks.map(function (r) { return r * vs; });
     var paths = [], ends = [], lows = [], highs = [], dds = [], i, t, b;
     for (i = 0; i < runs; i++) {
       var p = new Float32Array(steps + 1), lo = s0, hi = s0, peak = s0, dd = 0; p[0] = s0; t = 1;
       while (t <= steps) {
-        var at = Math.floor(rnd() * (n - block + 1));
+        var at = Math.floor(rnd() * n); /* circular block bootstrap: every past day is equally likely, including the latest */
         for (b = 0; b < block && t <= steps; b++, t++) {
-          var k = 1 + (k0 - 1) * Math.pow(0.5, t / 60), v = p[t - 1] * Math.max(0.05, 1 + dDaily + shocks[at + b] * k);
+          var k = 1 + (k0 - 1) * Math.pow(0.5, t / 25), v = p[t - 1] * Math.max(0.05, 1 + dDaily + shocks[(at + b) % n] * k);
           p[t] = v; if (v < lo) lo = v; if (v > hi) hi = v; if (v > peak) peak = v; else if (v / peak - 1 < dd) dd = v / peak - 1;
         }
       }
@@ -425,7 +437,7 @@
         pDip20: frac(lows, function (l) { return l <= s0 * 0.8; }), pPeak20: frac(highs, function (h) { return h >= s0 * 1.2; }),
         medDD: q(dds.slice().sort(function (x, y) { return x - y; }), 0.5)
       },
-      model: { own: own, ownC: ownC, beta: beta, mkt: mkt, drift: drift, sd: sd, vol: sd * Math.sqrt(ppy), recentVol: recent * Math.sqrt(ppy), k0: k0, days: n, block: block }
+      model: { own: own, ownC: ownC, beta: beta, mkt: mkt, drift: drift, sd: sd * vs, vol: sd * vs * Math.sqrt(ppy), rawVol: sd * Math.sqrt(ppy), volScale: vs, recentVol: recent * Math.sqrt(ppy), k0: k0, days: n, block: block }
     };
   };
   /* the next n weekdays after a date */

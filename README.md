@@ -5,8 +5,8 @@ Live site: https://smallmarketsoftwares.netlify.app
 | Page | What it is |
 |---|---|
 | `/` | Home. NOCO Payback and a live Bull Run card side by side, Agent Studio, experience, contact. |
-| `/lab` | **Bull Run.** Look up a stock: TradingView's live chart and technical summary at the top, then a 1-year outlook that blends five inputs (economics, analysts, price history, AI-read news and estimate revisions, and a 1,000-run simulation) with every input's number and weight shown, then the Wall Street view (price targets and their history, upgrades and downgrades, EPS estimate trend). Also: a forecast fan chart, a portfolio backtest, and a CSV business analyzer that opens on real U.S. Census retail sales. No buy or sell calls. |
-| `/agents` | **Agent Studio.** Describe a job in a few answers and it designs an AI agent team: roles, handoffs, checks and every agent's instructions. Export it, or run it live on a free open model, one visible call per agent. |
+| `/lab` | **Bull Run.** Before you buy a stock, read this: a three-line Stock read (what Wall Street expects; a realistic 1-year range shown next to analysts' low-high targets and the options market's expected move; the biggest risk), then TradingView's live chart. Everything else (Wall Street detail, how the range is built, signals, charts) sits in one Details section. Also a forecast fan chart, a portfolio backtest and a CSV business analyzer. No buy or sell calls. |
+| `/agents` | **Agent Studio.** Start from a small-business template (review replies, quote-request follow-up, customer emails, appointment reminders, social posts), each with an estimated time saved and its math. It designs the AI team: roles, handoffs, checks and every agent's instructions. Paste your own text (an email, reviews, a lead list) and run the team live on a free open model, with a live flow showing each handoff, or export it. |
 | `/noco-payback` | **NOCO Payback.** The UB AI for Good prototype: customer app and staff console on one calculation engine. |
 
 ## How it's built
@@ -16,7 +16,7 @@ Plain HTML, CSS and JavaScript. No framework, no chart library, no build step.
 - `lab-core.js`: the statistics, forecast simulation and charts, shared by every page
 - `tech-data.js`: saved daily closes (Yahoo Finance) so the pages work offline; the hosted site refreshes them
 - `retail-data.js`: U.S. Census Bureau Advance Retail Sales by store type (via FRED), the Business tab's starting data
-- `netlify/functions/street.mjs`: `/api/street`, Wall Street data from Finnhub, Financial Modeling Prep (price targets, upgrades and downgrades) and Nasdaq.com's public analyst pages (target history and estimate trend, Zacks data, no key)
+- `netlify/functions/street.mjs`: `/api/street`, Wall Street data from Finnhub, the options market's 30-day implied volatility from Cboe (no key), Financial Modeling Prep (price targets, upgrades and downgrades) and Nasdaq.com's public analyst pages (target history and estimate trend, Zacks data, no key)
 - `netlify/functions/insight.mjs`: `/api/insight`, the economy (10-year Treasury yield and 3-month bill from Yahoo Finance; inflation and unemployment from the Bureau of Labor Statistics' public API; no keys) and an AI read of a stock's facts (news score, summary, what to watch). The page does the math; the model only scores headlines and explains
 - `netlify/functions/agent.mjs`: `/api/agent`, runs one agent step on Groq, Gemini or Claude (whichever key is set), with per-visitor and daily caps
 - `netlify.toml`: functions, the Yahoo Finance price proxy, and the old `/relay` link redirecting to `/agents`

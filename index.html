@@ -461,7 +461,7 @@ function calls(s){
   var key = s.sym + n + last + (jj ? 'S' : '') + (MAC ? 'M' : '');
   if (!SIM[key]){
     var et = jj && jj.estimateTrend, o = L.outlook({ price: last, close: s.close, beta: jj && jj.metrics && jj.metrics.beta != null ? jj.metrics.beta : betaVsIndex(s), target: jj && jj.target ? jj.target.consensus : null, rf: MAC ? MAC.treasury10y.value : null, revision: et && et.year && et.year.monthAgo ? et.year.now / et.year.monthAgo - 1 : null });
-    var f = L.forecast(s.close.slice(-504), { steps: 63, runs: 1000, ppy: 252, drift: o.mu, seed: L.hash(s.sym + ':' + n) + 1 }); SIM[key] = f.stats;
+    var f = L.forecast(s.close.slice(-504), { steps: 63, runs: 1000, ppy: 252, drift: o.mu, seed: L.hash(s.sym + ':' + n) + 1, volTarget: L.volTarget(s.close, o.beta).vol }); SIM[key] = f.stats;
   }
   var st = SIM[key], sma50 = S.sma(s.close, 50)[n - 1], box = $('calls'); box.textContent = '';
   if (lastCalls === s.sym) box.classList.add('still'); else box.classList.remove('still'); lastCalls = s.sym;

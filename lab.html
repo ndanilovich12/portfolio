@@ -173,6 +173,35 @@ table.mv td.why{color:var(--muted);font-size:12.5px;white-space:normal;min-width
 /* TradingView ticker tape */
 .tape{height:46px;background:var(--surface);border-bottom:1px solid var(--line);overflow:hidden}
 .tape .tradingview-widget-copyright{display:none}
+
+/* ---------- Stock read ---------- */
+.rline{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.rline:first-child{border-top:0;padding-top:6px}
+.rn{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 15px var(--display)}
+.rbody h3{margin:0 0 4px;font:600 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.rbody p{margin:0 0 6px;font-size:14.5px;line-height:1.5}
+.rbody .rbig{font:800 clamp(20px,2.4vw,26px)/1.15 var(--display);font-stretch:85%;margin:2px 0 6px}
+.cmpbars{position:relative;margin:14px 0 8px}
+@media (max-width:640px){.cb{margin-bottom:22px}}
+.cb{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px;margin-bottom:16px}
+@media (max-width:640px){.cb{grid-template-columns:minmax(0,1fr);gap:4px}}
+.cl{font-size:12.5px;font-weight:600}
+.ct{position:relative;height:12px;border-radius:6px;background:var(--paper)}
+.ct i{position:absolute;top:0;height:12px;border-radius:6px}
+.cb.br .band{background:#bcd5f6}.cb.br .inner{background:#2a6fdb}
+.cb.ws .band{background:repeating-linear-gradient(135deg,#c9d3e0 0 4px,#dfe6ef 4px 8px)}
+.cb.op .band{background:#f3dcc0}
+.ct .md{width:3px;height:18px;top:-3px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.ct span{position:absolute;top:14px;font:500 10.5px var(--mono);color:var(--muted);white-space:nowrap}
+.ct .vl{transform:translateX(-10%)}.ct .vh{transform:translateX(-90%)}
+.ct .now{width:2px;height:22px;top:-5px;background:var(--amber);border-radius:1px;transform:translateX(-50%)}
+.ct .nl{top:-20px;transform:translateX(-50%);color:#a85a00;font-weight:600}
+.cmpleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--muted);margin-top:-4px}
+.rfoot{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.rfoot p{margin:0 0 6px;font-size:14px;color:var(--ink)}
+.rfoot small{display:block;font-size:11.5px;color:var(--muted)}
+.dfil{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+
 /* ---------- 1-year outlook ---------- */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .outlook{position:relative;overflow:hidden}
@@ -423,19 +452,8 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
 <main id="markets" role="tabpanel" aria-labelledby="tab-markets">
   <div class="wrap">
     <div class="intro">
-      <h1>Look up a stock. <em>See the whole picture.</em></h1>
-      <p>Pick a stock. You get TradingView’s live chart, a 1-year outlook built from five things (price history, this week’s news read by AI, analysts, the economy and a 1,000-run simulation) and what Wall Street expects. Every number shows where it came from and how much it counted. No buy or sell calls.</p>
-    </div>
-    <div class="filters" id="m-filters">
-      <div class="fgroup"><span class="mono">Data</span>
-        <span class="badge live" id="m-badge">Real prices</span>
-      </div>
-      <div class="fgroup"><span class="mono">Range</span>
-        <div class="seg" id="m-range"><button data-v="30">1M</button><button data-v="91">3M</button><button data-v="182" aria-pressed="true">6M</button><button data-v="365">1Y</button><button data-v="9999">All</button></div>
-      </div>
-      <div class="fgroup"><span class="mono">View</span>
-        <div class="seg" id="m-mode"><button data-v="single" aria-pressed="true">One name</button><button data-v="compare" aria-pressed="false">Compare</button></div>
-      </div>
+      <h1>Before you buy a stock, <em>read this.</em></h1>
+      <p>Pick a stock. Bull Run tells you in plain English what Wall Street expects, a realistic range for the next year and the biggest risk, then shows the live chart. Everything has a source. No buy or sell calls.</p>
     </div>
     <p class="notice" id="m-notice" hidden></p>
     <div class="grid">
@@ -449,13 +467,8 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
       </aside>
       <section class="stack" aria-live="polite">
         <div class="head"><span id="m-logo"></span><div class="ttl"><h2 id="m-title"></h2><span class="nm2" id="m-name"></span></div><div class="px" id="m-px"></div><button class="btn ghost sm" type="button" id="m-fc">Simulate its next year →</button></div>
-        <div class="panel" id="p-tv" hidden>
-          <h2 class="sr">Chart</h2>
-          <div class="tv"><div class="tvbox chart" id="tv-chart"><div class="tvwait">Loading chart…</div></div><div class="tvbox ta" id="tv-ta"><div class="tvwait">Loading technical summary…</div></div></div>
-        </div>
         <div class="panel outlook" id="p-out">
-          <div class="ohead"><h2>1-year outlook</h2><button class="btn ghost sm" type="button" id="o-rerun">Run it again</button></div>
-          <p class="sub">A range of where the price could be in a year, not a prediction. Built from five inputs; open “What went into it” to see each one’s number and weight.</p>
+          <div class="ohead"><h2>Stock read</h2><button class="btn ghost sm" type="button" id="o-rerun">Run it again</button></div>
           <div class="runai" id="o-run" hidden aria-live="polite">
             <div class="ra-head"><span class="ra-orb" aria-hidden="true"></span><b>Running it with AI</b><span class="ra-sub" id="o-run-sub">based on five inputs</span></div>
             <ol class="ra-steps">
@@ -467,15 +480,12 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
             </ol>
           </div>
           <div class="oai" id="o-ai"></div>
-          <details class="oin" id="o-in"><summary>What went into it</summary><div id="o-views"></div>
-            <div class="econ" id="o-econ"></div>
-            <details class="evcal" id="o-evcal"><summary>Upcoming US economic events (TradingView)</summary><div class="tvbox ev" id="tv-ev"></div></details>
-          </details>
-          <h3 class="sigh">Signals</h3><span class="tilt" id="o-tilt"></span>
-          <ol class="calls" id="o-calls"></ol>
-          <div class="track"><button class="btn sm" type="button" id="o-save">Track the 3-month call</button><span class="tmsg" id="o-msg" aria-live="polite"></span></div>
-          <div class="tracked" id="o-tracked" hidden><h3>Calls you’re tracking</h3><table class="tk"><thead><tr><th>Stock</th><th>Made</th><th>Call</th><th>Then</th><th>Now</th><th>Status</th><th></th></tr></thead><tbody id="o-tk"></tbody></table></div>
         </div>
+        <div class="panel" id="p-tv" hidden>
+          <h2 class="sr">Chart</h2>
+          <div class="tv"><div class="tvbox chart" id="tv-chart"><div class="tvwait">Loading chart…</div></div><div class="tvbox ta" id="tv-ta"><div class="tvwait">Loading technical summary…</div></div></div>
+        </div>
+        <details class="more" id="m-more"><summary>Details: Wall Street view, how the range is built, signals and charts</summary>
         <div class="panel street" id="p-street" hidden>
           <h2>Wall Street view</h2><p class="sub" id="s-sub">What professional analysts expect, and how those expectations have changed.</p>
           <div class="sgrid one"><section class="sblock" id="s-tgtbox" hidden><h3>Analyst price targets <small id="s-tgtsrc"></small></h3><div class="tgt"><div id="s-tgt"></div><div class="thist" id="s-thist"></div></div></section></div>
@@ -495,7 +505,27 @@ footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-bet
           </ul></details>
           <p class="srcs" id="s-srcs"></p>
         </div>
-        <details class="more" id="m-more"><summary>More charts and stats</summary>
+        <div class="panel" id="o-in"><h2>How the 1-year range is built</h2><p class="sub">Five inputs, each with its number and weight, then 1,000 simulated years.</p><div id="o-views"></div>
+          <div class="econ" id="o-econ"></div>
+          <details class="evcal" id="o-evcal"><summary>Upcoming US economic events (TradingView)</summary><div class="tvbox ev" id="tv-ev"></div></details>
+        </div>
+        <div class="panel" id="p-sig"><div class="ohead"><h2>Signals</h2><span class="tilt" id="o-tilt"></span></div>
+          <p class="sub">Small checks you can verify. Track the 3-month call to see later whether it was right.</p>
+          <ol class="calls" id="o-calls"></ol>
+          <div class="track"><button class="btn sm" type="button" id="o-save">Track the 3-month call</button><span class="tmsg" id="o-msg" aria-live="polite"></span></div>
+          <div class="tracked" id="o-tracked" hidden><h3>Calls you’re tracking</h3><table class="tk"><thead><tr><th>Stock</th><th>Made</th><th>Call</th><th>Then</th><th>Now</th><th>Status</th><th></th></tr></thead><tbody id="o-tk"></tbody></table></div>
+        </div>
+    <div class="filters dfil" id="m-filters">
+      <div class="fgroup"><span class="mono">Data</span>
+        <span class="badge live" id="m-badge">Real prices</span>
+      </div>
+      <div class="fgroup"><span class="mono">Range</span>
+        <div class="seg" id="m-range"><button data-v="30">1M</button><button data-v="91">3M</button><button data-v="182" aria-pressed="true">6M</button><button data-v="365">1Y</button><button data-v="9999">All</button></div>
+      </div>
+      <div class="fgroup"><span class="mono">View</span>
+        <div class="seg" id="m-mode"><button data-v="single" aria-pressed="true">One name</button><button data-v="compare" aria-pressed="false">Compare</button></div>
+      </div>
+    </div>
           <div class="fgroup" id="m-overlays">
             <label class="chk"><input type="checkbox" id="o-sma20" checked> 20-day avg</label>
             <label class="chk"><input type="checkbox" id="o-sma50" checked> 50-day avg</label>
@@ -796,14 +826,6 @@ function streetFor(sym, cb){
     var w = STREET[sym].wait; STREET[sym] = { data: j }; w.forEach(function(f){ f(j); });
   });
 }
-function simOdds(s){
-  var steps = Math.round((s.ppy || 252) / 4), key = s.sym + ':' + s.close.length + ':' + s.close[s.close.length - 1];
-  if (OUT.simKey === key) return OUT.sim;
-  var d = ds(), idx = d.index && d.series[d.index] && d.index !== s.sym ? d.series[d.index] : null;
-  var f = L.forecast(s.close.slice(-504), { steps: steps, runs: 500, ppy: s.ppy || 252, beta: idx ? betaVs(s, idx) : 1, seed: 7 });
-  OUT.simKey = key; OUT.sim = { pUp: f.stats.pUp, p25: f.stats.p25, p75: f.stats.p75, median: f.stats.median, runs: f.runs };
-  return OUT.sim;
-}
 
 /* =====================================================  1-YEAR OUTLOOK
    Five inputs → one blended expected return (Lab.outlook in lab-core.js) → 1,000 simulated years.
@@ -883,55 +905,86 @@ function runOutlook(s, force){
     step('news', ai ? 'ok' : 'skip'); step('math', 'on');
     return at(2400).then(function(){
       var o = L.outlook(olInputs(s, j, macro, ai ? ai.newsScore : null)), seed = L.hash(s.sym + ':' + s.close.length);
-      var f1 = L.forecast(s.close.slice(-504), { steps: 252, runs: 1000, ppy: 252, drift: o.mu, seed: seed });
-      var f3 = L.forecast(s.close.slice(-504), { steps: 63, runs: 1000, ppy: 252, drift: o.mu, seed: seed + 1 });
-      var res = { o: o, st: f1.stats, vol: f1.model.vol, p3: f3.stats.pUp, med3: f3.stats.median, ai: ai, aiErr: r.ai && r.ai.error, j: j, macro: macro, at: new Date() };
+      var vt = L.volTarget(s.close, o.beta);
+      var f1 = L.forecast(s.close.slice(-504), { steps: 252, runs: 1000, ppy: 252, drift: o.mu, seed: seed, volTarget: vt.vol });
+      var f3 = L.forecast(s.close.slice(-504), { steps: 63, runs: 1000, ppy: 252, drift: o.mu, seed: seed + 1, volTarget: vt.vol });
+      var res = { o: o, st: f1.stats, vol: f1.model.vol, vt: vt, p3: f3.stats.pUp, med3: f3.stats.median, ai: ai, aiErr: r.ai && r.ai.error, j: j, macro: macro, at: new Date() };
       OL[key] = res; OLP = null; step('math', 'ok');
-      return at(2800).then(function(){ if (my !== OLRUN) return; return runAnim(false).then(function(){ renderOL(s, res); if (!$('forecast').hidden && FC.sym === s.sym) fcRun(true); }); });
+      return at(2800).then(function(){ if (my !== OLRUN) return; return runAnim(false).then(function(){ if (M.sel === s.sym && M.mode === 'single') renderOL(s, res); if (!$('forecast').hidden && FC.sym === s.sym) fcRun(true); }); });
     });
   });
 }
+function ruleRisk(s, j, R){
+  var last = s.close[s.close.length - 1], t = j && j.target, et = j && j.estimateTrend && j.estimateTrend.year;
+  if (t && t.consensus && t.consensus < last) return 'Analysts’ average target (' + '$' + F.num(t.consensus, 0) + ') is below today’s price, so Wall Street sees limited upside.';
+  if (et && et.monthAgo && et.now < et.monthAgo * 0.99) return 'Analysts have been cutting their earnings estimates, which often weighs on the price.';
+  if (R.vol >= 0.38) return 'Big swings: it moves about ' + F.pct(R.vol, 0) + ' in a typical year, so a 20% drop along the way is common.';
+  if (j && j.next){ var d = (new Date(j.next.date + 'T00:00:00Z') - Date.now()) / 864e5; if (d >= 0 && d <= 45) return 'Earnings on ' + dayShort(j.next.date) + ' can move the price sharply either way.'; }
+  return 'Market risk: when the whole market falls, ' + s.sym + ' tends to fall about ' + R.o.beta.toFixed(1) + '× as much.';
+}
 function renderOL(s, R){
-  var st = R.st, o = R.o, last = s.close[s.close.length - 1], p = function(v){ return v >= 100 ? '$' + F.num(v, 0) : '$' + F.price(v); }, ch = function(v){ return F.pct(v / last - 1, 1, true); };
+  var st = R.st, o = R.o, j = R.j, last = s.close[s.close.length - 1];
+  var p = function(v){ return v >= 100 ? '$' + F.num(v, 0) : '$' + F.price(v); }, ch = function(v){ return F.pct(v / last - 1, 0, true); };
   OUT.current = { sym: s.sym, price: last, pUp: R.p3, median: R.med3, unit: s.unit || '' }; $('o-save').disabled = false;
   var box = $('o-ai'); box.textContent = '';
-  var top = el('div', 'oai-top');
-  function cell(k, v, sub, cls){ var d = el('div', cls); d.appendChild(el('span', 'k', k)); d.appendChild(el('b', null, v)); if (sub) d.appendChild(el('span', 's', sub)); top.appendChild(d); }
-  cell('Middle path in a year', p(st.median), ch(st.median) + ' from ' + p(last), 'mid ' + (st.median >= last ? 'up' : 'down'));
-  cell('Half the runs end between', p(st.p25) + ' – ' + p(st.p75), ch(st.p25) + ' to ' + ch(st.p75));
-  cell('Runs that end higher', F.pct(st.pUp, 0), 'of 1,000 simulated years');
-  cell('1 in 10 runs end', 'below ' + p(st.p10), 'and 1 in 10 above ' + p(st.p90));
-  box.appendChild(top);
-  /* range bar: 10th to 90th percentile, middle half darker, today and the middle path marked */
-  var lo = Math.min(st.p10, last), hi = Math.max(st.p90, last), pos = function(v){ return ((v - lo) / (hi - lo) * 100).toFixed(2) + '%'; };
-  var rb = el('div', 'orange'), band = el('i', 'b90'), mid = el('i', 'b50'), md = el('i', 'med'), now = el('i', 'now');
-  band.style.left = pos(st.p10); band.style.width = 'calc(' + pos(st.p90) + ' - ' + pos(st.p10) + ')';
-  mid.style.left = pos(st.p25); mid.style.width = 'calc(' + pos(st.p75) + ' - ' + pos(st.p25) + ')';
-  md.style.left = pos(st.median); now.style.left = pos(last);
-  [band, mid, md, now].forEach(function(x){ rb.appendChild(x); });
-  var lt = el('span', 'lt', 'Today ' + p(last)); lt.style.left = pos(last); rb.appendChild(lt);
-  var lm = el('span', 'lm', 'Middle ' + p(st.median)); lm.style.left = pos(st.median); rb.appendChild(lm);
-  box.appendChild(rb);
-  var leg = el('div', 'legend'); [['Middle half of runs', '#2a6fdb'], ['8 in 10 runs', '#bcd5f6'], ['Today', '#e08a00']].forEach(function(c){ var sp = el('span', null, c[0]); sp.style.setProperty('--c', c[1]); leg.appendChild(sp); }); box.appendChild(leg);
-  /* the AI's read */
-  var ai = R.ai, sumBox = el('div', 'aisum');
-  if (ai && ai.summary){
-    sumBox.appendChild(el('p', null, ai.summary));
-    if (ai.watch && ai.watch.length){ var ul = el('ul', 'watch'); ai.watch.forEach(function(w){ ul.appendChild(el('li', null, w)); }); var wh = el('div', 'wh', 'Worth watching'); sumBox.appendChild(wh); sumBox.appendChild(ul); }
-    sumBox.appendChild(el('small', null, 'Summary written by ' + ai.model + ' from the inputs below' + (ai.cached ? ' (saved earlier today)' : '') + '. AI can be wrong; the numbers above come from the math, not the AI.'));
-  } else {
-    sumBox.appendChild(el('p', null, 'The middle path assumes ' + F.pct(o.mu, 1, true) + ' a year from the blended inputs below, with ' + s.sym + '’s real day-to-day swings (' + F.pct(R.vol, 0) + ' a year) replayed 1,000 times.'));
-    sumBox.appendChild(el('small', null, HOSTED ? 'The AI read is unavailable right now' + (R.aiErr ? ' (' + R.aiErr + ')' : '') + ', so news counts as neutral.' : 'The AI read works on the live site; here news counts as neutral.'));
-  }
-  box.appendChild(sumBox);
-  box.appendChild(el('p', 'fine', 'Ran ' + R.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · a range from today’s inputs, not a promise. Not investment advice.'));
+  function line(n, title, body){ var d = el('section', 'rline'); d.appendChild(el('span', 'rn', n)); var w = el('div', 'rbody'); w.appendChild(el('h3', null, title)); body.forEach(function(x){ w.appendChild(x); }); d.appendChild(w); box.appendChild(d); return w; }
+
+  /* 1. what Wall Street expects */
+  var a = [], tgt = j && j.target && j.target.consensus ? j.target : null, rc = j && j.recs && j.recs[0];
+  if (rc){ var t = recTotals(rc); a.push(t.all + ' analysts: ' + F.pct(t.buy / (t.all || 1), 0) + ' say buy, ' + F.pct(t.hold / (t.all || 1), 0) + ' hold, ' + F.pct(t.sell / (t.all || 1), 0) + ' sell.'); }
+  if (tgt) a.push('Their average 12-month target is ' + p(tgt.consensus) + ' (' + ch(tgt.consensus) + ' from today)' + (tgt.low && tgt.high ? ', with targets from ' + p(tgt.low) + ' to ' + p(tgt.high) : '') + '.');
+  var et = j && j.estimateTrend && j.estimateTrend.year;
+  if (et && et.monthAgo){ var ec = et.now / et.monthAgo - 1; a.push(Math.abs(ec) < 0.005 ? 'Earnings estimates have held steady this month.' : 'They have ' + (ec > 0 ? 'raised' : 'cut') + ' earnings estimates ' + F.pct(Math.abs(ec), 1) + ' this month.'); }
+  var up0 = tgt ? tgt.consensus / last - 1 : null, big1 = el('p', 'rbig', !j ? 'No analyst data for ' + s.sym + '.' : !tgt ? 'Analyst coverage is thin' : up0 >= 0.05 ? 'Analysts expect it to rise' : up0 > -0.05 ? 'Analysts see it close to today’s price' : 'Analysts’ targets sit below today’s price');
+  line('1', 'What Wall Street expects', [big1, el('p', null, a.join(' ') || 'Bull Run uses price history and the economy only for this one.')]);
+
+  /* 2. a realistic 1-year range, next to Wall Street's targets and the options market */
+  var iv = j && j.options && j.options.iv30, opt = iv ? { lo: last * Math.exp(-iv * iv / 2 - 1.2816 * iv), hi: last * Math.exp(-iv * iv / 2 + 1.2816 * iv) } : null;
+  var rows = [{ k: 'Bull Run, 8 in 10 years', lo: st.p10, hi: st.p90, a: st.p25, b: st.p75, mid: st.median, cls: 'br' }];
+  if (tgt && tgt.low && tgt.high) rows.push({ k: 'Wall Street targets, low to high', lo: tgt.low, hi: tgt.high, mid: tgt.consensus, cls: 'ws' });
+  if (opt) rows.push({ k: 'Options market, 8 in 10', lo: opt.lo, hi: opt.hi, mid: last * Math.exp(-iv * iv / 2), cls: 'op' });
+  var mn = Math.min.apply(null, rows.map(function(r){ return r.lo; }).concat(last)), mx = Math.max.apply(null, rows.map(function(r){ return r.hi; }).concat(last));
+  var pad = (mx - mn) * 0.04; mn -= pad; mx += pad;
+  var pos = function(v){ return ((v - mn) / (mx - mn) * 100).toFixed(2) + '%'; };
+  var cmp = el('div', 'cmpbars');
+  rows.forEach(function(r){
+    var rw = el('div', 'cb ' + r.cls); rw.appendChild(el('span', 'cl', r.k));
+    var tr = el('div', 'ct'), band = el('i', 'band'); band.style.left = pos(r.lo); band.style.width = 'calc(' + pos(r.hi) + ' - ' + pos(r.lo) + ')'; tr.appendChild(band);
+    if (r.a){ var inner = el('i', 'inner'); inner.style.left = pos(r.a); inner.style.width = 'calc(' + pos(r.b) + ' - ' + pos(r.a) + ')'; tr.appendChild(inner); }
+    var md = el('i', 'md'); md.style.left = pos(r.mid); md.title = 'Middle: ' + p(r.mid); tr.appendChild(md);
+    var nw = el('i', 'now'); nw.style.left = pos(last); tr.appendChild(nw);
+    var lo = el('span', 'vl', p(r.lo)); lo.style.left = pos(r.lo); tr.appendChild(lo);
+    var hi = el('span', 'vh', p(r.hi)); hi.style.left = pos(r.hi); tr.appendChild(hi);
+    rw.appendChild(tr); cmp.appendChild(rw);
+  });
+  var cmpNote = [];
+  if (opt){ var w1 = st.p90 / st.p10, w2 = opt.hi / opt.lo; cmpNote.push('Bull Run’s range is ' + (w1 / w2 > 1.15 ? 'wider than' : w1 / w2 < 0.87 ? 'narrower than' : 'about as wide as') + ' what the options market is pricing (' + F.pct(iv, 0) + ' expected swings a year, from Cboe).'); }
+  if (tgt && tgt.low && tgt.high) cmpNote.push(st.median > tgt.high ? 'Its middle path is above every analyst target.' : st.median < tgt.low ? 'Its middle path is below every analyst target.' : 'Its middle path sits inside Wall Street’s range of targets.');
+  line('2', 'A realistic range a year from now', [
+    el('p', 'rbig', p(st.p10) + ' to ' + p(st.p90)),
+    el('p', null, '8 in 10 of 1,000 simulated years end in this range. The middle path is ' + p(st.median) + ' (' + ch(st.median) + '), and ' + F.pct(st.pUp, 0) + ' of years end higher than today.'),
+    cmp,
+    (function(){ var lg = el('div', 'legend cmpleg'); [['Today ' + p(last), '#e08a00'], ['Middle of each range', '#0a1e3f'], ['Middle half of Bull Run’s years', '#2a6fdb']].forEach(function(c){ var sp = el('span', null, c[0]); sp.style.setProperty('--c', c[1]); lg.appendChild(sp); }); return lg; })(),
+    el('p', 'fine', cmpNote.join(' ') + ' Ranges, not promises.')
+  ]);
+
+  /* 3. the main risk */
+  var ai = R.ai, risk = ai && ai.mainRisk ? ai.mainRisk : ruleRisk(s, j, R);
+  var rb = [el('p', 'rbig', risk)];
+  if (ai && ai.watch && ai.watch.length) rb.push(el('p', null, 'Worth watching: ' + ai.watch.join(' · ') + '.'));
+  line('3', 'The biggest risk', rb);
+
+  var foot = el('div', 'rfoot');
+  if (ai && ai.summary) foot.appendChild(el('p', null, ai.summary));
+  foot.appendChild(el('small', null, (ai ? 'Plain-English lines by ' + ai.model + ' from the data; the numbers come from the math, not the AI. ' : (HOSTED ? 'The AI read is unavailable right now, so news counts as neutral. ' : '')) + 'Updated ' + R.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · not investment advice · details below.'));
+  box.appendChild(foot);
   /* what went into it */
   var vb = $('o-views'); vb.textContent = '';
   var t = el('table', 'vtab'), hr = el('tr'); ['Input', 'Says (a year)', 'Weight', 'How'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
   var th = el('thead'); th.appendChild(hr); t.appendChild(th); var tb = el('tbody');
   o.views.forEach(function(v){ var tr = el('tr'); tr.appendChild(el('td', null, v.label)); tr.appendChild(el('td', v.value >= 0 ? 'up' : 'down', F.pct(v.value, 1, true))); tr.appendChild(el('td', null, F.pct(v.share, 0))); tr.appendChild(el('td', 'why', v.why)); tb.appendChild(tr); });
   var tr2 = el('tr', 'tot'); tr2.appendChild(el('td', null, 'Blended')); tr2.appendChild(el('td', o.mu >= 0 ? 'up' : 'down', F.pct(o.mu, 1, true))); tr2.appendChild(el('td', null, '100%')); tr2.appendChild(el('td', 'why', 'weighted average' + (o.mu !== o.muRaw ? ', kept between −25% and +35%' : '') + '. This is the average outcome; the middle path is lower because big swings pull the typical year down.')); tb.appendChild(tr2);
-  var tr3 = el('tr'); tr3.appendChild(el('td', null, 'Math')); tr3.appendChild(el('td', null, F.pct(R.vol, 0) + ' swings')); tr3.appendChild(el('td', null, '–')); tr3.appendChild(el('td', 'why', '1,000 years built from ' + s.sym + '’s real daily moves of the last two years, in 5-day chunks, with the blended return added')); tb.appendChild(tr3);
+  var tr3 = el('tr'); tr3.appendChild(el('td', null, 'Math')); tr3.appendChild(el('td', null, F.pct(R.vol, 0) + ' swings')); tr3.appendChild(el('td', null, '–')); tr3.appendChild(el('td', 'why', '1,000 years built from ' + s.sym + '’s real daily moves of the last two years, in 5-day chunks, scaled to ' + F.pct(R.vol, 0) + ' a year (half its last year, ' + F.pct(R.vt.v1, 0) + '; a quarter its last two, ' + F.pct(R.vt.v2, 0) + '; a quarter a normal level for its beta, ' + F.pct(R.vt.anchor, 0) + '), with the blended return added')); tb.appendChild(tr3);
   t.appendChild(tb); vb.appendChild(t);
   if (ai && ai.newsReason) vb.appendChild(el('p', 'fine', 'News read (AI): ' + ai.newsReason));
   var eb = $('o-econ'); eb.textContent = ''; var m = R.macro;
@@ -950,6 +1003,7 @@ setTimeout(function(){
   if (!real) return;
   tvWidget($('tv-tape'), 'embed-widget-ticker-tape.js', { symbols: real.order.map(function(sym){ return { proName: tvSymbol(real.series[sym]), title: sym }; }), showSymbolLogo: true, isTransparent: true, displayMode: 'adaptive', colorTheme: 'light', locale: 'en' });
 }, 600);
+document.body.appendChild($('o-run'));
 $('o-rerun').addEventListener('click', function(){ var s = ds().series[M.sel]; if (s) runOutlook(s, true); });
 $('o-evcal').addEventListener('toggle', function(){
   if (!this.open || $('tv-ev').childNodes.length) return;
@@ -963,7 +1017,7 @@ function bigMoney(v){ return v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >
 function recTotals(r){ var buy = r.strongBuy + r.buy, sell = r.sell + r.strongSell, all = buy + r.hold + sell; return { buy: buy, hold: r.hold, sell: sell, all: all }; }
 
 function renderOutlook(s, d){
-  $('p-out').hidden = false;
+  $('p-out').hidden = false; $('o-in').hidden = false; $('p-sig').hidden = false;
   var n = s.close.length, last = s.close[n - 1], un = s.unit || '', p = function(v){ return un + F.price(v); };
   var sma50 = S.sma(s.close, 50)[n - 1], sma200 = n >= 200 ? S.sma(s.close, 200)[n - 1] : null, rsi = S.rsi(s.close, 14)[n - 1];
   var calls = [], pending = false;
@@ -1261,7 +1315,7 @@ function renderCompare(){
   kpi($('m-kpis'), perf.map(function(p){ return { l: p.sym + ' return, ' + rangeLabel(), v: F.pct(p.sum.ret, 1, true), cls: p.sum.ret >= 0 ? 'up' : 'down', s: 'volatility ' + F.pct(p.sum.vol) + ' · drawdown ' + F.pct(p.sum.dd.dd) }; }));
   $('c-title').textContent = 'Relative performance'; $('c-sub').textContent = 'Indexed to 100 at ' + F.date(dates[0]) + '. Pick two to four names in the watchlist.';
   L.lineChart($('c-main'), { dates: dates, series: series, height: 380, endLabels: true, animate: ANIM, yFmt: function(v){ return v.toFixed(0); }, refs: [{ y: 100 }], label: 'Relative performance of ' + picks.join(', ') });
-  $('p-vol').hidden = true; $('p-rsi').hidden = true; $('p-moves').hidden = true; $('p-out').hidden = true; $('p-street').hidden = true; $('p-tv').hidden = true; $('m-more').open = true; $('m-more').classList.add('cmp');
+  $('p-vol').hidden = true; $('p-rsi').hidden = true; $('p-moves').hidden = true; $('p-out').hidden = true; $('p-street').hidden = true; $('p-tv').hidden = true; $('o-in').hidden = true; $('p-sig').hidden = true; $('m-more').open = true; $('m-more').classList.add('cmp');
   var sorted = perf.slice().sort(function(a,b){ return b.sum.ret - a.sum.ret; }), best = sorted[0], worst = sorted[sorted.length-1], R = [];
   R.push({ tone: best.sum.ret >= 0 ? 'up' : 'down', text: best.sym + ' led over the last ' + rangeLabel() + ' at ' + F.pct(best.sum.ret, 1, true) + '. ' + worst.sym + ' trailed at ' + F.pct(worst.sum.ret, 1, true) + '.', math: 'last price ÷ first price in the window − 1, for each name' });
   var eff = perf.slice().sort(function(a,b){ return b.sum.rr - a.sum.rr; })[0];
@@ -1379,7 +1433,7 @@ function fcPicker(){
   real.order.forEach(function(sym){
     var s = real.series[sym], b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', sym === FC.sym ? 'true' : 'false'); b.title = s.name;
     b.appendChild(logo(s)); b.appendChild(el('span', null, sym));
-    b.addEventListener('click', function(){ FC.sym = sym; fcRun(); if (HOSTED) Promise.all([getMacro(), streetP(sym)]).then(function(){ if (FC.sym === sym && !$('forecast').hidden) fcRun(true); }); });
+    b.addEventListener('click', function(){ FC.sym = sym; fcRun(); fcFull(); });
     box.appendChild(b);
   });
 }
@@ -1393,9 +1447,9 @@ function fcStatic(){
   var t = $('f-inputs'); t.textContent = ''; var tb = el('tbody');
   [['Starting price', usd(f.s0), LIVE[s.sym] ? 'latest trade' : 'close on ' + shortDate(s.dates[n-1])]
   ].concat(FC.o.views.map(function(v){ return [v.label + ' view', F.pct(v.value, 1, true) + ' a year', F.pct(v.share, 0) + ' of the blend · ' + v.why]; })).concat([
-   ['Blended return used', F.pct(m.drift, 1, true) + ' a year', 'weighted average of the views above' + (OL[olKey(s)] ? ' (with the AI news read)' : ' (open Markets to add the AI news read)')],
-   ['Normal daily swing', '±' + F.pct(m.sd, 1), F.pct(m.vol, 0) + ' annualized'],
-   ['Swings right now', m.k0.toFixed(2) + '× normal', 'last 30 days; fades back to normal over a few months'],
+   ['Blended return used', F.pct(m.drift, 1, true) + ' a year', 'weighted average of the views above' + (OL[olKey(s)] ? ' (with analysts, the economy and the AI news read)' : ' (updating with analysts, the economy and the AI news read…)')],
+   ['Swings used', F.pct(m.vol, 0) + ' a year', 'half the last year (' + F.pct(FC.vt.v1, 0) + '), a quarter the last two years (' + F.pct(FC.vt.v2, 0) + '), a quarter a normal level for its beta (' + F.pct(FC.vt.anchor, 0) + ')'],
+   ['Swings right now', m.k0.toFixed(2) + '× normal', 'last 30 days, capped at 1.3×; fades back to normal within about two months'],
    ['Each run', F.num(f.steps) + ' trading days', 'real past days replayed in ' + m.block + '-day chunks']
   ]).forEach(function(r){ var tr = el('tr'); tr.appendChild(el('td', null, r[0])); tr.appendChild(el('td', 'num', r[1])); tr.appendChild(el('td', 'why', r[2])); tb.appendChild(tr); });
   t.appendChild(tb);
@@ -1407,7 +1461,8 @@ function fcCompute(){
   var s = fcSeries(), idx = real.series[real.index];
   FC.sym = s.sym; FC.rawBeta = s.sym === real.index ? 1 : betaVs(s, idx);
   FC.o = quickOutlook(s);
-  FC.f = L.forecast(s.close.slice(-504), { runs: FC.runs, steps: FC.steps, seed: L.hash(s.sym + ':' + FC.seed + ':' + s.close.length), beta: FC.rawBeta, ppy: 252, drift: FC.o.mu });
+  FC.vt = L.volTarget(s.close, FC.o.beta);
+  FC.f = L.forecast(s.close.slice(-504), { runs: FC.runs, steps: FC.steps, seed: L.hash(s.sym + ':' + FC.seed + ':' + s.close.length), beta: FC.rawBeta, ppy: 252, drift: FC.o.mu, volTarget: FC.vt.vol });
   FC.future = L.futureDates(s.dates[s.dates.length - 1], FC.steps); FC.stale = false;
 }
 function fcLayout(){
@@ -1537,8 +1592,8 @@ function fcKpis(k){
     { l: 'Median run ends at', v: ok ? usd0(med) : wait, cls: ok ? (med >= s0 ? 'up' : 'down') : null, s: ok ? vs(med) + ' from today' : 'in ' + (FC.steps === 252 ? 'a year' : horizon()) },
     { l: 'Runs that end higher', v: ok ? F.pct(up / k, 0) : wait, s: F.num(up) + ' of ' + F.num(k) + ' so far' },
     { l: 'Middle half of runs', v: ok ? usd0(q(0.25)) + ' – ' + usd0(q(0.75)) : wait, s: 'half ended in this range' },
-    { l: 'Rough ' + horizon() + ' (1 in 20)', v: ok ? usd0(q(0.05)) : wait, s: ok ? vs(q(0.05)) + ' or worse' : '' },
-    { l: 'Great ' + horizon() + ' (1 in 20)', v: ok ? usd0(q(0.95)) : wait, s: ok ? vs(q(0.95)) + ' or better' : '' }
+    { l: 'Rough ' + horizon() + ' (1 in 10)', v: ok ? usd0(q(0.1)) : wait, s: ok ? vs(q(0.1)) + ' or worse' : '' },
+    { l: 'Great ' + horizon() + ' (1 in 10)', v: ok ? usd0(q(0.9)) : wait, s: ok ? vs(q(0.9)) + ' or better' : '' }
   ]);
   if (k === f.runs) $('f-kpis').children[2].lastChild.textContent = F.num(up) + ' of ' + F.num(k) + ' runs';
 }
@@ -1590,9 +1645,12 @@ function fcTip(h, cx, cy){
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (!$('forecast').hidden && FC.G){ fcLayout(); if (FC.done) fcDraw(); } });
 })();
 function renderForecast(){
-  L.injectCSS(); fcPicker(); fcRun();
-  /* bring in the economy and analyst inputs if they aren't loaded yet, then rerun with them */
-  if (HOSTED){ var sym = FC.sym; Promise.all([getMacro(), streetP(sym)]).then(function(){ if (!$('forecast').hidden && FC.sym === sym && !OL[olKey(fcSeries())]) fcRun(true); }); }
+  L.injectCSS(); fcPicker(); fcRun(); fcFull();
+}
+/* the Forecast tab uses the same full run as the stock page: analysts, economy and the AI news read */
+function fcFull(){
+  var s = fcSeries(); if (!HOSTED || !s || OL[olKey(s)]) return;
+  runOutlook(s, false);
 }
 function resizeForecast(){ if (!FC.f) return; fcLayout(); if (FC.done) fcDraw(); }
 

@@ -135,6 +135,43 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
 @keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .intro,.intro + *{animation:fu .6s cubic-bezier(.2,.7,.2,1) both}.intro + *{animation-delay:.1s}
 @media (prefers-reduced-motion:reduce){.intro,.intro + *{animation:none}}
+
+/* templates */
+.tpl{margin:6px 0 22px}
+.tplhead h2{font:700 17px var(--body);margin:0 0 2px}
+.tplgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:1100px){.tplgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.tplgrid{grid-template-columns:minmax(0,1fr)}}
+.tcard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:4px 10px;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 13px;cursor:pointer;font:inherit;color:inherit;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:0 10px 24px -16px rgba(10,30,63,.5)}
+.tcard[aria-pressed="true"]{border-color:var(--ink);background:var(--sky-soft);box-shadow:inset 0 0 0 1px var(--ink)}
+.tcard .ti{grid-row:1/3;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px}
+.tcard .tw b{display:block;font-size:14px;line-height:1.25}
+.tcard .tb{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.tcard .th{grid-column:2;font:600 11px var(--mono);letter-spacing:.04em;color:var(--ok);text-transform:uppercase}
+.ex .exl{font-size:12.5px;color:var(--muted);align-self:center;margin-right:2px}
+.save{margin:6px 0 0;font-size:13px;font-weight:650;color:var(--ok)}
+/* material */
+.matl{display:block;font-weight:700;font-size:14px;margin:4px 0 6px}
+.matl span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+#r-mat{width:100%;font:400 13.5px/1.5 var(--body);border:1.5px solid var(--line-strong);border-radius:10px;padding:10px 12px;resize:vertical;background:var(--surface);color:var(--ink)}
+#r-mat:focus{outline:2px solid var(--blue);outline-offset:1px}
+.matnote{font-size:12px;color:var(--muted);margin:6px 0 12px}
+/* live flow */
+.flow{position:relative}
+.rflow{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.rflow:empty{display:none}
+.rflow .rg{display:flex;flex-direction:column;gap:4px}
+.rflow .arr{color:var(--muted);font-size:13px}
+.chip.mini{font-size:12px;padding:4px 9px;margin:0;border-radius:999px;font-weight:650}
+.packet{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(42,111,219,.18),0 0 14px rgba(42,111,219,.7);pointer-events:none;z-index:3}
+.packet.final{background:var(--ok);box-shadow:0 0 0 4px rgba(11,122,83,.18),0 0 14px rgba(11,122,83,.6)}
+.packet.back{background:var(--red);box-shadow:0 0 0 4px rgba(215,38,61,.15),0 0 14px rgba(215,38,61,.5)}
+.chip.ping{animation:ping .5s ease-out}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(42,111,219,.55)}100%{box-shadow:0 0 0 10px rgba(42,111,219,0)}}
+.chip.working{box-shadow:0 0 0 3px rgba(42,111,219,.18)}
+.chip.human.done{background:var(--ok-soft);border-style:solid;border-color:var(--ok);color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.chip.ping{animation:none}}
 </style>
 </head>
 <body>
@@ -151,6 +188,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
       <p>Answer a few questions. Agent Studio picks the roles, wires the handoffs, adds the checks your work needs and writes every agent’s instructions. Run it live below, or copy it into your own tools.</p>
     </div>
 
+    <section class="tpl" aria-labelledby="tpl-h">
+      <div class="tplhead"><h2 id="tpl-h">Start from a small-business template</h2><p class="sub">Pick one. The brief, the team and a sample to run on fill in for you. Time saved is a rough estimate, with the math shown.</p></div>
+      <div class="tplgrid" id="templates"></div>
+    </section>
+
     <div class="grid">
       <form class="panel" id="brief" autocomplete="off" novalidate>
         <h2>The brief</h2>
@@ -159,7 +201,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
         <fieldset class="q">
           <label for="goal">What should the team get done?</label>
           <textarea id="goal" maxlength="400" placeholder="e.g. Every Monday, write me a one-page brief on the three stocks I own: what moved, why, and what to watch."></textarea>
-          <div class="ex" id="examples" aria-label="Examples"></div>
+          <div class="ex" id="examples" aria-label="Other examples"><span class="exl">Or try:</span></div>
         </fieldset>
 
         <fieldset class="q">
@@ -230,7 +272,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
 
       <section class="panel side" aria-live="polite">
         <div class="teamhead">
-          <div><h2>Your team</h2><p class="sub" id="t-sub"></p></div>
+          <div><h2>Your team</h2><p class="sub" id="t-sub"></p><p class="save" id="t-save" hidden></p></div>
           <div class="count" id="t-count"></div>
         </div>
         <div class="flow" id="flow" aria-label="Order of work"></div>
@@ -249,10 +291,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
           <select id="r-sym"></select>
           <span class="status">Real daily prices from Bull Run, computed here and handed to the team as a tool result.</span>
         </div>
+        <label class="matl" for="r-mat">What should the team work on? <span>Paste the real thing: an email, reviews, a lead list, this week’s specials.</span></label>
+        <textarea id="r-mat" maxlength="4000" rows="6" placeholder="Paste text here, or leave empty to run on the goal alone."></textarea>
+        <p class="matnote" id="r-matnote">Remove names, phone numbers and other private details first: the text is sent to the AI model to run the team.</p>
         <div class="runrow">
-          <input type="text" id="r-task" maxlength="300" placeholder="The task for this run (defaults to your goal)">
+          <input type="text" id="r-task" maxlength="300" placeholder="Anything specific for this run? (optional)">
           <button class="btn" type="button" id="r-go">Run the team</button>
         </div>
+        <div class="rflow" id="r-flow" aria-hidden="true"></div>
         <p class="status" id="r-status">Ready.</p>
         <ol class="log" id="r-log"></ol>
         <div class="final" id="r-final" hidden><h3 id="r-ftitle">Final output</h3><div class="tx" id="r-ftext"></div></div>
@@ -289,16 +335,40 @@ function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.cla
 var HOSTED = /^https?:$/.test(location.protocol);
 
 /* ---------- examples fill the whole brief, so people can see a realistic team in one click */
+var TEMPLATES = [
+  { icon: '★', label: 'Reply to reviews', who: 'Restaurant, salon or shop', hours: 1, math: '10 reviews a week × 6 min each',
+    goal: 'Reply to every new Google review within a day: thank happy customers by name, and for unhappy ones apologize, offer to make it right and flag them for me.', kind: 'support', inputs: ['docs'], output: 'emails', autonomy: 'approve', checks: ['tone','legal'], size: '4',
+    material: 'SAMPLE REVIEWS (made up for the demo)\n\n1) 5 stars, Maria: "Best wings in Buffalo, and the staff remembered my order. Will be back Friday!"\n\n2) 2 stars, Dev: "Waited 40 minutes for a takeout order I placed ahead. Food was cold by the time I got home."\n\n3) 4 stars, Kim: "Great patio, a bit loud inside. Loved the blue cheese."' },
+  { icon: '☎', label: 'Follow up on quote requests', who: 'Contractor, landscaper, garage doors', hours: 2.5, math: '15 leads a week × 10 min each',
+    goal: 'Each morning, rank new quote requests from the website by how ready they are to buy, and draft a personal reply that books a site visit.', kind: 'sales', inputs: ['email','crm'], output: 'emails', autonomy: 'approve', checks: ['tone','privacy'], size: '6',
+    material: 'SAMPLE WEBSITE QUOTE REQUESTS (made up for the demo)\n\nA) Sam, Amherst: "Garage door won\'t close all the way, makes a grinding noise. Need it fixed this week if possible."\n\nB) Priya, Williamsville: "Thinking about replacing both doors with insulated ones sometime next spring. Rough price range?"\n\nC) Tom, Cheektowaga: "Spring snapped this morning, car is stuck inside. Can someone come today?"' },
+  { icon: '✉', label: 'Answer customer emails', who: 'Online shop or local store', hours: 2.5, math: '30 emails a week × 5 min each',
+    goal: 'Answer customer questions in the support inbox using our store policies, and send anything about refunds or complaints to a person.', kind: 'support', inputs: ['email','docs'], output: 'emails', autonomy: 'approve', checks: ['tone','privacy','legal'], size: '6',
+    material: 'STORE POLICY: Free shipping over $50. Returns within 30 days with receipt. Gift cards never expire. Open Tue–Sun 10–6.\n\nSAMPLE EMAILS (made up for the demo)\n\n1) "Do your gift cards expire? I got one last year."\n\n2) "My order #1042 arrived broken. I want my money back today."\n\n3) "Are you open Mondays? And is shipping free on a $40 order?"' },
+  { icon: '◷', label: 'Appointment reminders', who: 'Salon, dentist, gym, tutor', hours: 2, math: '40 appointments a week × 3 min each',
+    goal: 'Every afternoon, write a short reminder for each of tomorrow\'s appointments, offer to reschedule if needed, and list today\'s no-shows for a follow-up.', kind: 'ops', inputs: ['calendar','crm'], output: 'emails', autonomy: 'approve', checks: ['privacy','tone'], size: '6',
+    material: 'TOMORROW (made up for the demo)\n9:00 Haircut · Jordan\n11:30 Color + cut · Alexis (first visit)\n2:00 Beard trim · Chris\n\nTODAY\'S NO-SHOWS\n3:30 Haircut · Riley (second missed visit)' },
+  { icon: '✎', label: 'Weekly social posts', who: 'Café, bakery, gym, boutique', hours: 2, math: '5 posts a week × 25 min each',
+    goal: 'Every Monday, turn this week\'s specials and events into five short Instagram and Facebook posts in our voice.', kind: 'content', inputs: ['docs'], output: 'posts', autonomy: 'draft', checks: ['tone'], size: '4',
+    material: 'THIS WEEK (made up for the demo)\n- Pumpkin cold brew is back (Tue)\n- Buy one get one croissants Thursday morning\n- Live acoustic night Friday 7–9pm, free\n- Closed Sunday for a private event\n- New: oat milk at no extra charge' }
+];
 var EXAMPLES = [
-  { label: 'Weekly stock brief', goal: 'Every Monday, write a one-page brief on AAPL, NVDA and MSFT: what moved last week, why, and what to watch this week.', kind: 'research', inputs: ['web','market'], output: 'brief', autonomy: 'draft', checks: ['numbers'], size: '6' },
-  { label: 'Follow up on new leads', goal: 'Each morning, go through new website leads, rank who to call first and draft a personal follow-up email for each.', kind: 'sales', inputs: ['email','crm','web'], output: 'emails', autonomy: 'approve', checks: ['tone','privacy'], size: '6' },
-  { label: 'Answer customer emails', goal: 'Answer customer questions that come into the support inbox using our help docs, and send anything about refunds to a person.', kind: 'support', inputs: ['email','docs'], output: 'emails', autonomy: 'approve', checks: ['tone','privacy','legal'], size: '6' },
-  { label: 'Tailor job applications', goal: 'For each internship posting I save, score the fit against my resume and draft a short cover letter that sounds like me.', kind: 'jobs', inputs: ['docs','web'], output: 'emails', autonomy: 'draft', checks: ['numbers','tone'], size: '4' },
-  { label: 'Clean up the CRM', goal: 'Every Friday, find duplicate and stale contacts in the CRM, merge or archive them and log every change.', kind: 'ops', inputs: ['crm','sheets'], output: 'records', autonomy: 'auto', checks: ['privacy','budget'], size: '4' }
+  { label: 'Weekly stock brief', goal: 'Every Monday, write a one-page brief on AAPL, NVDA and MSFT: what moved last week, why, and what to watch this week.', kind: 'research', inputs: ['web','market'], output: 'brief', autonomy: 'draft', checks: ['numbers'], size: '6', material: '' },
+  { label: 'Tailor job applications', goal: 'For each internship posting I save, score the fit against my resume and draft a short cover letter that sounds like me.', kind: 'jobs', inputs: ['docs','web'], output: 'emails', autonomy: 'draft', checks: ['numbers','tone'], size: '4', material: '' },
+  { label: 'Clean up the CRM', goal: 'Every Friday, find duplicate and stale contacts in the CRM, merge or archive them and log every change.', kind: 'ops', inputs: ['crm','sheets'], output: 'records', autonomy: 'auto', checks: ['privacy','budget'], size: '4', material: '' }
 ];
 EXAMPLES.forEach(function(x){ var b = el('button', null, x.label); b.type = 'button'; b.addEventListener('click', function(){ fill(x); }); $('examples').appendChild(b); });
+TEMPLATES.forEach(function(x){
+  var b = el('button', 'tcard'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+  b.appendChild(el('span', 'ti', x.icon)); var w = el('span', 'tw'); w.appendChild(el('b', null, x.label)); w.appendChild(el('span', 'tb', x.who)); b.appendChild(w);
+  b.appendChild(el('span', 'th', '≈ ' + x.hours + ' hrs/week'));
+  b.addEventListener('click', function(){ fill(x); var tm = document.querySelector('.side'); if (tm && window.innerWidth <= 1000) tm.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('templates').appendChild(b); x.btn = b;
+});
+var CUR = null;
 function fill(x){
-  $('goal').value = x.goal;
+  CUR = x; TEMPLATES.forEach(function(t){ t.btn.setAttribute('aria-pressed', t === x ? 'true' : 'false'); });
+  $('goal').value = x.goal; $('r-mat').value = x.material || '';
   setRadio('kind', x.kind); setChecks('inputs', x.inputs); setRadio('output', x.output); setRadio('autonomy', x.autonomy); setChecks('checks', x.checks); setRadio('size', x.size);
   $('r-task').value = ''; build();
 }
@@ -346,7 +416,7 @@ function roles(b){
 }
 
 function build(){
-  var b = { goal: $('goal').value.trim(), kind: radio('kind'), inputs: checks('inputs'), output: radio('output'), autonomy: radio('autonomy'), checks: checks('checks'), size: +radio('size') };
+  var b = { goal: $('goal').value.trim(), kind: radio('kind'), inputs: checks('inputs'), output: radio('output'), autonomy: radio('autonomy'), checks: checks('checks'), size: +radio('size') || 6 };
   var all = roles(b), cap = b.size, keep = all.filter(function(r){ return r.always; }), rest = all.filter(function(r){ return !r.always; }).sort(function(a, c){ return c.p - a.p; });
   var cut = [];
   rest.forEach(function(r){ if (keep.length < cap) keep.push(r); else cut.push(r); });
@@ -364,6 +434,8 @@ function render(){
   var t = TEAM, b = t.brief;
   $('t-count').innerHTML = ''; $('t-count').appendChild(document.createTextNode(String(t.agents.length))); $('t-count').appendChild(el('small', null, 'agents'));
   $('t-sub').textContent = (b.goal ? '“' + (b.goal.length > 90 ? b.goal.slice(0, 88) + '…' : b.goal) + '”' : 'Describe the job on the left to start.') ;
+  var sv = $('t-save'); sv.hidden = !(CUR && CUR.hours && CUR.goal === b.goal);
+  if (!sv.hidden) sv.textContent = 'Saves about ' + CUR.hours + (CUR.hours === 1 ? ' hour' : ' hours') + ' a week (estimate: ' + CUR.math + ').';
   /* flow */
   var fl = $('flow'); fl.textContent = '';
   t.stages.forEach(function(sn){
@@ -372,8 +444,15 @@ function render(){
     fl.appendChild(st);
   });
   var last = el('div', 'stage'); last.appendChild(el('div', 'sn', b.autonomy === 'auto' ? 'Ships' : 'You'));
-  last.appendChild(el('div', 'chip human', b.autonomy === 'draft' ? 'You send it' : b.autonomy === 'approve' ? 'You approve' : 'Logged & sent'));
+  var hc = el('div', 'chip human', b.autonomy === 'draft' ? 'You send it' : b.autonomy === 'approve' ? 'You approve' : 'Logged & sent'); hc.id = 'chip-you'; last.appendChild(hc);
   fl.appendChild(last);
+  /* the same flow, compact, inside the run panel so the hand-offs are visible while it runs */
+  var rf = $('r-flow'); rf.textContent = '';
+  t.stages.forEach(function(sn, i){
+    var g = el('div', 'rg'); t.byStage[sn].forEach(function(r){ var c = el('span', 'chip mini', r.name); c.id = 'rchip-' + r.id; g.appendChild(c); });
+    rf.appendChild(g); rf.appendChild(el('span', 'arr', '→'));
+  });
+  var ry = el('span', 'chip mini human', b.autonomy === 'auto' ? 'Logged' : 'You'); ry.id = 'rchip-you'; rf.appendChild(ry);
   /* agent cards */
   var ag = $('agents'); ag.textContent = '';
   t.agents.forEach(function(r){
@@ -467,7 +546,19 @@ function checkLive(){
     if (!LIVE){ note.textContent = 'Live runs are switched off right now. You can still design the team and export everything.'; note.hidden = false; $('r-go').disabled = true; }
   });
 }
-function setState(id, st){ ['chip-', 'card-'].forEach(function(p){ var e = $(p + id); if (!e) return; e.classList.remove('working', 'done', 'sent-back'); if (st) e.classList.add(st); }); }
+/* ---------- live flow: a small packet flies from the agents who handed work over to the one now working */
+var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function chipFor(name){ if (!TEAM || !name) return null; var n = String(name).toLowerCase(), hit = TEAM.agents.filter(function(r){ return n.indexOf(r.name.toLowerCase()) === 0; })[0]; return hit ? $('rchip-' + hit.id) : null; }
+function fly(fromEl, toEl, cls){
+  if (CALM || !fromEl || !toEl || fromEl === toEl) return;
+  var fl = $('r-flow'), fb = fl.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  var x0 = a.left - fb.left + fl.scrollLeft + a.width / 2, y0 = a.top - fb.top + a.height / 2, x1 = b.left - fb.left + fl.scrollLeft + b.width / 2, y1 = b.top - fb.top + b.height / 2;
+  var pk = el('i', 'packet' + (cls ? ' ' + cls : '')); fl.appendChild(pk);
+  var mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 26;
+  var anim = pk.animate([{ transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + mx + 'px,' + my + 'px) scale(1)', opacity: 1, offset: .5 }, { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.7)', opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' });
+  anim.onfinish = function(){ pk.remove(); toEl.classList.add('ping'); setTimeout(function(){ toEl.classList.remove('ping'); }, 500); };
+}
+function setState(id, st){ ['chip-', 'card-', 'rchip-'].forEach(function(p){ var e = $(p + id); if (!e) return; e.classList.remove('working', 'done', 'sent-back'); if (st) e.classList.add(st); }); }
 function addMsg(from, to, text, cls, meta){
   var li = el('li', 'msg' + (cls ? ' ' + cls : '')), hd = el('div', 'hd'), w = el('span');
   w.appendChild(el('b', null, from)); w.appendChild(document.createTextNode(' → ' + to)); hd.appendChild(w); if (meta) hd.appendChild(el('span', null, meta));
@@ -475,7 +566,7 @@ function addMsg(from, to, text, cls, meta){
 }
 function callAgent(r, task, inbox, tries){
   tries = tries || 0;
-  return fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ goal: TEAM.brief.goal || task, task: task, role: { name: r.name, job: r.job, rules: r.rules, output: r.output }, inbox: inbox }) })
+  return fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ goal: TEAM.brief.goal || task, task: task, material: $('r-mat').value.trim().slice(0, 4000), role: { name: r.name, job: r.job, rules: r.rules, output: r.output }, inbox: inbox }) })
     .then(function(res){ return res.json().catch(function(){ return null; }).then(function(j){
       /* the free model allows a set number of tokens per minute: wait it out and continue */
       if (res.status === 429 && j && j.code === 'rate_limit' && tries < 4){
@@ -503,11 +594,17 @@ $('r-go').addEventListener('click', function(){
   var task = $('r-task').value.trim() || TEAM.brief.goal;
   if (!task){ $('r-status').textContent = 'Describe the job first, or pick an example.'; $('goal').focus(); return; }
   RUNNING = true; $('r-go').disabled = true; $('r-log').textContent = ''; $('r-final').hidden = true;
-  TEAM.agents.forEach(function(r){ setState(r.id, null); });
+  TEAM.agents.forEach(function(r){ setState(r.id, null); }); ['chip-you', 'rchip-you'].forEach(function(k){ if ($(k)) $(k).classList.remove('done'); });
   var A = TEAM.agents, lead = A[0], mids = A.filter(function(r){ return r.stage >= 1 && r.stage <= 2; }).slice(0, 4), writer = A.filter(function(r){ return r.id === 'writer'; })[0], guards = A.filter(function(r){ return r.stage === 4; }).slice(0, 1), rev = A.filter(function(r){ return r.id === 'review'; })[0];
   var calls = 0, tokens = 0, plan = '', facts = [], draft = '';
   function meta(j){ calls++; if (j.usage) tokens += (j.usage.input || 0) + (j.usage.output || 0); return (j.usage ? j.usage.output + ' tokens' : ''); }
-  function step(r, inbox, to){ setState(r.id, 'working'); $('r-status').textContent = r.name + ' is working…'; return callAgent(r, task, inbox).then(function(j){ setState(r.id, 'done'); addMsg(r.name, to, j.text, null, meta(j)); return j.text; }); }
+  function step(r, inbox, to){
+    var target = $('rchip-' + r.id), seen = {};
+    inbox.forEach(function(m, k){ var src = /^tool/i.test(m.from) ? null : chipFor(m.from); if (src && !seen[src.id]){ seen[src.id] = 1; setTimeout(function(){ fly(src, target); }, k * 120); } });
+    if (!inbox.length && target) target.classList.add('ping');
+    setState(r.id, 'working'); $('r-status').textContent = r.name + ' is working…';
+    return callAgent(r, task, inbox).then(function(j){ setState(r.id, 'done'); addMsg(r.name, to, j.text, null, meta(j)); return j.text; });
+  }
   var toolFacts = null, sym = $('r-sym').value || (REAL && REAL.order[0]), wantMarket = TEAM.brief.inputs.indexOf('market') >= 0 && REAL;
   if (wantMarket) $('r-status').textContent = 'Getting today’s prices for ' + sym + '…';
   Promise.all(wantMarket ? [freshSeries(sym), freshSeries(REAL.index)] : []).then(function(fr){
@@ -536,6 +633,8 @@ $('r-go').addEventListener('click', function(){
     return callAgent(rev, task, [{ from: writer ? writer.name : 'team', text: draft }].concat(facts)).then(function(j){
       var ok = /^\s*\**\s*APPROVE/i.test(j.text);
       setState(rev.id, ok ? 'done' : 'sent-back'); addMsg(rev.name, ok ? 'you' : (writer ? writer.name : 'team'), j.text, ok ? 'verdict-ok' : 'verdict-no', meta(j));
+      if (ok || round >= 2 || !writer){ fly($('rchip-' + rev.id), $('rchip-you'), 'final'); ['chip-you', 'rchip-you'].forEach(function(k){ if ($(k)) $(k).classList.add('done'); }); }
+      else fly($('rchip-' + rev.id), $('rchip-writer'), 'back');
       if (ok || round >= 2 || !writer){ show(ok ? 'Approved by the Reviewer' : 'Shipped with the Reviewer’s notes'); return; }
       return step(writer, [{ from: 'Reviewer', text: j.text }, { from: writer.name + ' (previous draft)', text: draft }].concat(facts), rev.name).then(function(t){ draft = t; return review(round + 1); });
     });
@@ -546,7 +645,7 @@ $('r-go').addEventListener('click', function(){
 /* ---------- start */
 $('brief').addEventListener('input', build);
 $('brief').addEventListener('change', build);
-fill(EXAMPLES[0]);
+fill(TEMPLATES[1]);
 checkLive();
 })();
 </script>

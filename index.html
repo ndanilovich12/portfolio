@@ -157,6 +157,44 @@ section[id],article[id]{scroll-margin-top:76px}
 footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-block:18px;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--on-navy-muted)}
 footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.12)}
 
+
+/* ---------- hero: deep navy, glass cards, a glowing wireframe bison ---------- */
+.hero2{position:relative;margin-top:-64px;padding:112px 0 54px;min-height:min(100vh,880px);background:radial-gradient(1200px 600px at 75% 30%,#173a73 0%,rgba(23,58,115,0) 60%),radial-gradient(900px 500px at 10% 90%,#12305f 0%,rgba(18,48,95,0) 60%),linear-gradient(180deg,#06132a 0%,#0a1e3f 70%,#0d2550 100%);color:#e9f1fb;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center}
+#bison{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hglow{position:absolute;inset:auto -10% -40% -10%;height:60%;background:radial-gradient(closest-side,rgba(42,111,219,.35),transparent);filter:blur(30px);z-index:-1;pointer-events:none}
+.hero2 > .wrap{width:100%}
+.hwrap{display:flex}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -30px rgba(0,0,0,.6);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-radius:22px}
+.hcard{max-width:620px;padding:30px 32px 28px}
+.hero2 .loc{color:#9fb4d3;margin-bottom:18px}
+.hero2 h1{color:#fff;font:900 clamp(46px,6.4vw,88px)/.88 var(--display);font-stretch:85%;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.hero2 h1 span{display:block;font-weight:200;font-stretch:100%;background:linear-gradient(90deg,#cfe3ff,#7fb2ff 60%,#cfe3ff);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+.hero2 .role{color:#fff;margin:18px 0 6px}
+.hero2 .sub{color:#b9c8de}.hero2 .sub a{color:#fff}
+.hero2 .tag{color:#dbe8fb;margin:18px 0 8px}
+.hero2 .bio{color:#b9c8de;max-width:52ch}.hero2 .bio b{color:#fff}
+.btn.glow{background:#2a6fdb;border-color:#2a6fdb;color:#fff;box-shadow:0 0 0 0 rgba(42,111,219,.6),0 10px 30px -10px rgba(42,111,219,.9)}
+.btn.glow:hover{background:#3b80ec;box-shadow:0 0 0 6px rgba(42,111,219,.18),0 14px 34px -10px rgba(42,111,219,1)}
+.btn.ghostl{border-color:rgba(255,255,255,.35);color:#fff}.btn.ghostl:hover{background:rgba(255,255,255,.1)}
+.facts2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px}
+.facts2 > div{padding:12px 14px;border-radius:16px}
+.facts2 .mono{color:#9fb4d3}
+.facts2 b{display:block;color:#fff;font:700 clamp(15px,1.6vw,19px)/1.2 var(--body);margin-top:3px}
+@media (max-width:860px){.hero2{padding-top:calc(72px + 56vw)}.facts2{grid-template-columns:repeat(2,minmax(0,1fr))}.facts2 > div:last-child{grid-column:1/-1}.hcard{padding:22px 20px}}
+.cue{position:absolute;left:50%;bottom:14px;width:24px;height:38px;margin-left:-12px;border:1.5px solid rgba(255,255,255,.4);border-radius:14px}
+.cue span{position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+@media (max-width:860px){.cue{display:none}}
+/* header over the dark hero */
+.top.dark{background:rgba(6,19,42,.35);border-color:rgba(255,255,255,.08);color:#fff}
+.top.dark .nav a:hover{color:#7fb2ff}
+.top.dark .me img{box-shadow:0 0 0 1px rgba(255,255,255,.25);border-radius:8px}
+.top{transition:background .3s,color .3s,border-color .3s}
+@keyframes fublur{from{opacity:0;transform:translateY(18px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+.hero2 .fu{animation-name:fublur;animation-duration:.9s}
+@media (prefers-reduced-motion:reduce){.hero2 h1 span,.cue span{animation:none}}
+
 /* logos */
 .lg{width:22px;height:22px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:inline-grid;place-items:center;overflow:hidden;flex:none;position:relative;vertical-align:middle}
 .lg b{font:700 10.5px/1 var(--body);color:#fff;width:100%;height:100%;display:grid;place-items:center}
@@ -205,28 +243,31 @@ footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.12)}
 </div></header>
 
 <main>
-  <section class="hero"><div class="wrap">
-    <div class="mono loc fu">Buffalo, NY &nbsp;/&nbsp; University at Buffalo ’28</div>
-    <div class="hgrid">
-      <div>
-        <h1 class="fu" style="--d:.06s">Nate <span>Danilovich</span></h1>
-        <div class="role fu" style="--d:.14s">Business &amp; Technology Analyst</div>
-        <div class="sub fu" style="--d:.2s">Founder, <a href="#work">Small Market Software</a><i></i>IT &amp; Management, University at Buffalo</div>
-      </div>
-      <div>
-        <p class="tag fu" style="--d:.22s">Data, AI and process work for real businesses.</p>
-        <p class="bio fu" style="--d:.28s">I analyze business data, build small AI tools, and run a web and automation shop for local companies. Looking for a Summer 2027 internship in <b>data, AI or consulting</b>.</p>
-        <div class="btns fu" style="--d:.34s"><a class="btn solid" href="#contact">Get in touch →</a><a class="btn" href="https://www.linkedin.com/in/nate-danilovich" target="_blank" rel="noopener">LinkedIn</a></div>
+  <section class="hero2" id="hero">
+    <canvas id="bison" aria-hidden="true"></canvas>
+    <div class="hglow" aria-hidden="true"></div>
+    <div class="wrap hwrap">
+      <div class="glass hcard">
+        <div class="mono loc fu">Buffalo, NY &nbsp;/&nbsp; University at Buffalo ’28</div>
+        <h1 class="fu" style="--d:.08s">Nate <span>Danilovich</span></h1>
+        <div class="role fu" style="--d:.16s">Business &amp; Technology Analyst</div>
+        <div class="sub fu" style="--d:.22s">Founder, <a href="#work">Small Market Software</a><i></i>IT &amp; Management, University at Buffalo</div>
+        <p class="tag fu" style="--d:.28s">Data, AI and process work for real businesses.</p>
+        <p class="bio fu" style="--d:.34s">I analyze business data, build small AI tools, and run a web and automation shop for local companies. Looking for a Summer 2027 internship in <b>data, AI or consulting</b>.</p>
+        <div class="btns fu" style="--d:.4s"><a class="btn glow" href="#contact">Get in touch →</a><a class="btn ghostl" href="#builds">See what I built</a><a class="btn ghostl" href="https://www.linkedin.com/in/nate-danilovich" target="_blank" rel="noopener">LinkedIn</a></div>
       </div>
     </div>
-    <div class="facts fu" style="--d:.42s">
-      <div><span class="mono">Degree</span><b>B.S. IT &amp; Management</b></div>
-      <div><span class="mono">Minor</span><b>Cybersecurity</b></div>
-      <div><span class="mono">GPA</span><b>3.8</b></div>
-      <div><span class="mono">Graduating</span><b>May 2028</b></div>
-      <div><span class="mono">Athletics</span><b>UB men’s lacrosse</b></div>
+    <div class="wrap">
+      <div class="facts2 fu" style="--d:.5s">
+        <div class="glass"><span class="mono">Degree</span><b>B.S. IT &amp; Management</b></div>
+        <div class="glass"><span class="mono">Minor</span><b>Cybersecurity</b></div>
+        <div class="glass"><span class="mono">GPA</span><b>3.8</b></div>
+        <div class="glass"><span class="mono">Graduating</span><b>May 2028</b></div>
+        <div class="glass"><span class="mono">Athletics</span><b>UB men’s lacrosse</b></div>
+      </div>
     </div>
-  </div></section>
+    <a class="cue" href="#builds" aria-label="Scroll to builds"><span></span></a>
+  </section>
 
   <section id="builds"><div class="wrap">
     <div class="builds">
@@ -357,6 +398,79 @@ function countTo(node, to, fmt, from){
   var t0 = performance.now(), dur = 650;
   (function step(t){ var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
 }
+
+
+/* =========== hero: a glowing wireframe buffalo, charging (canvas). Points assemble, drift, and move away from the cursor. =========== */
+(function(){
+  var cv = $('bison'); if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), hero = $('hero'), CALMH = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var OUT = [[90, 120], [78, 108], [100, 100], [112, 118], [150, 170], [185, 215], [205, 225], [280, 210], [360, 185], [440, 150], [510, 112], [570, 92], [615, 90], [655, 104], [700, 135], [740, 175], [770, 215], [800, 240], [818, 248], [830, 226], [850, 205], [875, 192], [892, 196], [884, 210], [866, 222], [850, 242], [845, 262], [870, 290], [895, 320], [915, 352], [925, 375], [918, 392], [900, 398], [880, 400], [868, 420], [855, 440], [845, 428], [832, 446], [820, 428], [806, 438], [788, 412], [776, 418], [800, 425], [840, 455], [868, 490], [890, 525], [905, 545], [908, 560], [880, 562], [868, 540], [845, 510], [815, 485], [782, 462], [770, 468], [765, 500], [752, 530], [735, 558], [728, 570], [704, 568], [716, 540], [728, 505], [730, 472], [700, 438], [620, 418], [540, 404], [470, 398], [440, 396], [446, 430], [456, 470], [470, 515], [482, 552], [486, 566], [458, 568], [448, 535], [428, 495], [408, 455], [394, 422], [362, 418], [322, 446], [280, 478], [238, 508], [198, 530], [186, 546], [170, 532], [180, 515], [222, 487], [258, 452], [284, 416], [296, 386], [258, 354], [230, 318], [212, 282], [198, 250], [165, 205], [135, 160], [112, 130], [98, 126]];
+  function rnd(seed){ return function(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function inside(x, y){ var c = false; for (var i = 0, j = OUT.length - 1; i < OUT.length; j = i++){ var a = OUT[i], b = OUT[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+  /* points: the outline (subdivided) plus a scatter inside */
+  var R = rnd(7), P = [];
+  for (var i = 0; i < OUT.length; i++){ var a = OUT[i], b = OUT[(i + 1) % OUT.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(d / 24)); for (var t = 0; t < k; t++) P.push({ hx: a[0] + (b[0] - a[0]) * t / k, hy: a[1] + (b[1] - a[1]) * t / k, edge: 1 }); }
+  var NE = P.length, tries = 0; while (P.filter(function(p){ return !p.edge; }).length < 95 && tries++ < 6000){ var x = 70 + R() * 870, y = 80 + R() * 500; if (inside(x, y)) P.push({ hx: x, hy: y, edge: 0 }); }
+  P.forEach(function(p){ p.ph = R() * 6.28; p.sp = .4 + R() * .6; p.sx = R(); p.sy = R(); p.d = R() * .5; p.ox = 0; p.oy = 0; });
+  /* links: each point to its nearest neighbours */
+  var E = [], seen = {};
+  P.forEach(function(p, i){
+    var near = P.map(function(q, j){ return { j: j, d: Math.hypot(q.hx - p.hx, q.hy - p.hy) }; }).filter(function(o){ return o.j !== i && o.d < 120; }).sort(function(a, b){ return a.d - b.d; }).slice(0, p.edge ? 3 : 4);
+    near.forEach(function(o){ var key = Math.min(i, o.j) + '-' + Math.max(i, o.j); if (!seen[key]){ seen[key] = 1; E.push([i, o.j]); } });
+  });
+  var stars = []; for (var s2 = 0; s2 < 90; s2++) stars.push({ x: R(), y: R(), r: R() * 1.2 + .2, ph: R() * 6.28 });
+  var streaks = []; for (var s3 = 0; s3 < 18; s3++) streaks.push({ y: 120 + R() * 380, x: R(), len: 60 + R() * 160, sp: .25 + R() * .35, a: .15 + R() * .35 });
+  var pulses = [], W, H, S, OX, OY, dpr, mx = -1e4, my = -1e4, t0 = performance.now(), raf = 0, visible = true;
+  function size(){
+    var r = hero.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var wide = W > 860; S = wide ? Math.min(W * .45 / 860, H * .66 / 480) : W * .92 / 860;
+    OX = wide ? W - 935 * S - Math.max(12, W * .025) : (W - 850 * S) / 2 - 78 * S; OY = wide ? (H - 480 * S) / 2 - 90 * S : 66 - 80 * S;
+  }
+  function frame(now){
+    var t = (now - t0) / 1000; ctx.clearRect(0, 0, W, H);
+    stars.forEach(function(st){ ctx.fillStyle = 'rgba(207,227,255,' + (.25 + .25 * Math.sin(t * 1.3 + st.ph)) + ')'; ctx.beginPath(); ctx.arc(st.x * W, st.y * H, st.r, 0, 6.28); ctx.fill(); });
+    var asm = CALMH ? 1 : Math.min(1, t / 2.2), alpha = W > 860 ? 1 : .9;
+    /* speed streaks trailing behind the buffalo */
+    if (!CALMH && asm > .6){
+      ctx.lineCap = 'round';
+      streaks.forEach(function(k){
+        k.x -= k.sp * 0.012; if (k.x < -0.4) { k.x = 0.35 + Math.random() * 0.15; }
+        var y = OY + k.y * S, x1 = OX + (k.x * 860) * S, x0 = x1 - k.len * S, g = ctx.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, 'rgba(127,178,255,0)'); g.addColorStop(1, 'rgba(127,178,255,' + k.a * alpha * (asm - .6) / .4 + ')');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      });
+    }
+    var bob = CALMH ? 0 : Math.sin(t * 5) * 2.5 * S;
+    P.forEach(function(p){
+      var e = Math.min(1, Math.max(0, (asm - p.d * .45) / .55)); e = 1 - Math.pow(1 - e, 3);
+      var hx = OX + p.hx * S + (CALMH ? 0 : Math.sin(t * p.sp + p.ph) * 3), hy = OY + p.hy * S + bob + (CALMH ? 0 : Math.cos(t * p.sp * .8 + p.ph) * 3);
+      var sx = p.sx * W, sy = p.sy * H, x = sx + (hx - sx) * e, y = sy + (hy - sy) * e;
+      var dx = x - mx, dy = y - my, dd = Math.hypot(dx, dy), push = dd < 130 ? (130 - dd) / 130 : 0;
+      p.ox += ((dx / (dd || 1)) * push * 26 - p.ox) * .12; p.oy += ((dy / (dd || 1)) * push * 26 - p.oy) * .12;
+      p.x = x + p.ox; p.y = y + p.oy; p.near = push;
+    });
+    ctx.globalCompositeOperation = 'lighter';
+    E.forEach(function(e2){ var a = P[e2[0]], b = P[e2[1]], n = Math.max(a.near, b.near); if (a.edge && b.edge) return; ctx.strokeStyle = 'rgba(127,178,255,' + (.13 + n * .5) * alpha * asm + ')'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+    /* the silhouette: one continuous glowing outline through the edge points, in order */
+    ctx.save(); ctx.shadowColor = 'rgba(127,178,255,.9)'; ctx.shadowBlur = CALMH ? 0 : 10;
+    ctx.strokeStyle = 'rgba(207,227,255,' + .85 * alpha * asm + ')'; ctx.lineWidth = 1.7; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (var q = 0; q < NE; q++){ var pe = P[q]; if (q) ctx.lineTo(pe.x, pe.y); else ctx.moveTo(pe.x, pe.y); } ctx.closePath(); ctx.stroke(); ctx.restore();
+    P.forEach(function(p, pi){ if (p.edge && pi % 3) return; var r = (p.edge ? 1.9 : 1.2) + p.near * 2.2; ctx.fillStyle = 'rgba(' + (p.edge ? '207,227,255,' : '127,178,255,') + (.85 * alpha) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.28); ctx.fill(); if (p.edge && !CALMH){ ctx.fillStyle = 'rgba(42,111,219,' + .16 * alpha + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, r * 4, 0, 6.28); ctx.fill(); } });
+    /* energy pulses running along random links */
+    if (!CALMH && asm === 1 && Math.random() < .12 && pulses.length < 14) pulses.push({ e: E[Math.floor(Math.random() * E.length)], t: 0 });
+    pulses = pulses.filter(function(q){ q.t += .025; if (q.t > 1) return false; var a = P[q.e[0]], b = P[q.e[1]], x = a.x + (b.x - a.x) * q.t, y = a.y + (b.y - a.y) * q.t; var g = ctx.createRadialGradient(x, y, 0, x, y, 9); g.addColorStop(0, 'rgba(255,255,255,' + .9 * alpha + ')'); g.addColorStop(1, 'rgba(42,111,219,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.28); ctx.fill(); return true; });
+    ctx.globalCompositeOperation = 'source-over';
+    if (!CALMH && visible) raf = requestAnimationFrame(frame);
+  }
+  size(); raf = requestAnimationFrame(frame);
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ size(); if (CALMH) frame(performance.now()); }, 120); });
+  hero.addEventListener('pointermove', function(ev){ var r = cv.getBoundingClientRect(); mx = ev.clientX - r.left; my = ev.clientY - r.top; });
+  hero.addEventListener('pointerleave', function(){ mx = my = -1e4; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function(es){ var v = es[0].isIntersecting; if (v && !visible && !CALMH){ visible = true; raf = requestAnimationFrame(frame); } else if (!v){ visible = false; cancelAnimationFrame(raf); } }).observe(hero);
+})();
+/* header: dark while it sits over the hero */
+(function(){ var hero = $('hero'), top = $('top'); function f(){ top.classList.toggle('dark', hero.getBoundingClientRect().bottom > 70); } window.addEventListener('scroll', f, { passive: true }); f(); })();
 
 /* =========== Bull Run, live on the home page =========== */
 var L = window.Lab, F = L && L.fmt, S = L && L.stats, real = L && L.realMarket ? L.realMarket() : null;

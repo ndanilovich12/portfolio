@@ -69,7 +69,7 @@ export default async (req) => {
 
   const fmpKey = env("FMP_KEY");
   const nq = (path) => get(`${NASDAQ}/${sym}/${path}`, NASDAQ_HEADERS).then((j) => (j && j.data) || null);
-  const cboe = (path) => get(`https://cdn.cboe.com/api/global/delayed_quotes/${path}`, NASDAQ_HEADERS);
+  const optFrom = day(new Date(now.getTime() + 25 * 864e5)), optTo = day(new Date(now.getTime() + 75 * 864e5));
   const [rec, earn, cal, met, prof, news, pt, grades, pts, nqTarget, nqMomentum, nqRatings, cbq] = await Promise.all([
     q(`/stock/recommendation?symbol=${sym}`),
     q(`/stock/earnings?symbol=${sym}&limit=4`),
@@ -83,7 +83,7 @@ export default async (req) => {
     nq("targetprice"),
     nq("estimate-momentum"),
     nq("ratings"),
-    cboe(`quotes/${sym}.json`),
+    get(`https://api.nasdaq.com/api/quote/${sym}/option-chain?assetclass=stocks&limit=200&fromdate=${optFrom}&todate=${optTo}&money=at&type=all`, NASDAQ_HEADERS).then((j) => (j && j.data) || null),
   ]);
 
   const recs = (Array.isArray(rec) ? rec : [])
@@ -210,19 +210,38 @@ export default async (req) => {
     };
   }
 
-  /* options market: Cboe's 30-day implied volatility (annualized), i.e. how much the options market expects the stock to swing */
+  /* options market: implied volatility from the at-the-money straddle (call + put) about 45 days out, Nasdaq's public option chain.
+     ATM straddle ≈ 0.798 × price × σ × √T  →  σ = straddle / (0.798 × price × √T)  (Brenner–Subrahmanyam) */
   let options = null;
-  const cd = cbq && cbq.data;
-  if (cd) {
-    let iv = num(cd.iv30) ?? num(Number(cd.iv30));
-    if (iv != null && iv > 3) iv = iv / 100; // sometimes given in percent
-    if (iv != null && iv > 0.03 && iv < 3) options = { iv30: iv, change: num(Number(cd.iv30_change)), source: "Cboe delayed quotes" };
-  }
+  try {
+    const oc = cbq, rows = (oc && oc.table && oc.table.rows) || [];
+    const px = Number(String((oc && oc.lastTrade) || "").replace(/,/g, "").match(/\$([\d.]+)/)?.[1]);
+    const n2 = (v) => { const x = Number(String(v ?? "").replace(/,/g, "")); return isFinite(x) && x > 0 ? x : null; };
+    const groups = []; let g = null;
+    rows.forEach((r) => {
+      if (r.expirygroup) { const d = new Date(r.expirygroup + " 21:00 UTC"); g = isNaN(d) ? null : { date: d, label: r.expirygroup, rows: [] }; if (g) groups.push(g); return; }
+      if (g && r.strike) g.rows.push(r);
+    });
+    let best = null;
+    groups.forEach((gr) => {
+      const days = (gr.date - now) / 864e5;
+      if (!(px > 0) || days < 14) return;
+      const atm = gr.rows.map((r) => ({ k: n2(r.strike), r })).filter((x) => x.k).sort((a, b) => Math.abs(a.k - px) - Math.abs(b.k - px))[0];
+      if (!atm) return;
+      const mid = (b, a, l) => (n2(b) && n2(a) ? (n2(b) + n2(a)) / 2 : n2(l));
+      const c = mid(atm.r.c_Bid, atm.r.c_Ask, atm.r.c_Last), p = mid(atm.r.p_Bid, atm.r.p_Ask, atm.r.p_Last);
+      if (!c || !p) return;
+      const T = days / 365, iv = (c + p) / (0.7979 * px * Math.sqrt(T));
+      const cand = { iv, days: Math.round(days), expiry: gr.label, strike: atm.k, straddle: c + p, price: px };
+      if (iv > 0.05 && iv < 2.5 && (!best || Math.abs(days - 45) < Math.abs(best.days - 45))) best = cand;
+    });
+    if (best) options = { iv30: +best.iv.toFixed(4), expiry: best.expiry, days: best.days, strike: best.strike, straddle: +best.straddle.toFixed(2), source: "Nasdaq option chain (at-the-money straddle)" };
+  } catch {}
 
   const srcs = ["Finnhub"];
   if (target || targetWindows || changesSource === "Financial Modeling Prep") srcs.push("Financial Modeling Prep");
   if (targetHistory || estimateTrend || changesSource === "Nasdaq / Zacks") srcs.push("Nasdaq (Zacks data)");
-  if (options) srcs.push("Cboe");
+  if (options) srcs.push("Nasdaq option chain");
 
   const body = {
     configured: true,

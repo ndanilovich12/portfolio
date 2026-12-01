@@ -1,6 +1,6 @@
 # Nate Danilovich · portfolio
 
-Live site: https://smallmarketsoftwares.netlify.app
+Live site: https://bullrunsoftwares.pages.dev (Cloudflare Pages). Older Netlify copy: https://smallmarketsoftwares.netlify.app
 
 | Page | What it is |
 |---|---|

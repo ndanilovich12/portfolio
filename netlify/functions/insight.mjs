@@ -163,10 +163,11 @@ const SYSTEM = [
   "You are a careful equity research assistant for an educational stock tool.",
   "You receive facts about one US stock: price statistics, analyst data, this week's headlines, the economy, and a blended 1-year outlook the tool already calculated.",
   "Return one JSON object and nothing else:",
-  '{"news_score": number from -1 to 1, "news_reason": string, "summary": string, "watch": [string, string]}',
+  '{"news_score": number from -1 to 1, "news_reason": string, "summary": string, "main_risk": string, "watch": [string, string]}',
   "news_score: how good this week's headlines are for the company's next 12 months. Use 0 when headlines are mixed, minor, generic market news or not about the company. Most weeks are between -0.3 and 0.3.",
   "news_reason: one sentence naming the one or two headlines that drove the score.",
   "summary: 2 or 3 plain-English sentences for a beginner: what drives this outlook most, and the biggest uncertainty. Name inputs in words. Quote at most two numbers, copied exactly as given, and never call a return a weight or a weight a return. Do not state the final price range; the page shows it.",
+  "main_risk: one plain sentence (under 25 words) naming the single biggest risk for the next year, based only on the facts.",
   "watch: two short things to watch, such as the next earnings date or an economic factor from the facts.",
   "Rules: never say buy, sell, hold or that someone should invest. Never invent numbers, dates or events. If something is missing, leave it out.",
 ].join("\n");
@@ -199,7 +200,7 @@ export default async (req, context) => {
     headlines: (Array.isArray(f.headlines) ? f.headlines : []).slice(0, 8).map((h) => clip(h, 200)),
   };
   const day = new Date().toISOString().slice(0, 10);
-  const key = `ai2:${day}:${sym}:${hash(JSON.stringify(facts))}`;
+  const key = `ai3:${day}:${sym}:${hash(JSON.stringify(facts))}`;
 
   const st = await store();
   try {
@@ -220,6 +221,7 @@ export default async (req, context) => {
     newsScore: facts.headlines.length ? Math.round(score * 100) / 100 : 0,
     newsReason: facts.headlines.length ? clip(d.news_reason, 300) : "No company headlines this week, so news counts as neutral.",
     summary: bad.test(String(d.summary || "")) ? "" : clip(d.summary, 600),
+    mainRisk: bad.test(String(d.main_risk || "")) ? "" : clip(d.main_risk, 220),
     watch: (Array.isArray(d.watch) ? d.watch : []).slice(0, 3).map((w) => clip(w, 140)).filter((w) => w && !bad.test(w)),
     model: p.model.replace(/^openai\//, ""),
     provider: p.id,

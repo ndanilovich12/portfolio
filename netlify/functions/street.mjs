@@ -69,7 +69,8 @@ export default async (req) => {
 
   const fmpKey = env("FMP_KEY");
   const nq = (path) => get(`${NASDAQ}/${sym}/${path}`, NASDAQ_HEADERS).then((j) => (j && j.data) || null);
-  const [rec, earn, cal, met, prof, news, pt, grades, pts, nqTarget, nqMomentum, nqRatings] = await Promise.all([
+  const cboe = (path) => get(`https://cdn.cboe.com/api/global/delayed_quotes/${path}`, NASDAQ_HEADERS);
+  const [rec, earn, cal, met, prof, news, pt, grades, pts, nqTarget, nqMomentum, nqRatings, cbq] = await Promise.all([
     q(`/stock/recommendation?symbol=${sym}`),
     q(`/stock/earnings?symbol=${sym}&limit=4`),
     q(`/calendar/earnings?from=${from}&to=${to}&symbol=${sym}`),
@@ -82,6 +83,7 @@ export default async (req) => {
     nq("targetprice"),
     nq("estimate-momentum"),
     nq("ratings"),
+    cboe(`quotes/${sym}.json`),
   ]);
 
   const recs = (Array.isArray(rec) ? rec : [])
@@ -208,9 +210,19 @@ export default async (req) => {
     };
   }
 
+  /* options market: Cboe's 30-day implied volatility (annualized), i.e. how much the options market expects the stock to swing */
+  let options = null;
+  const cd = cbq && cbq.data;
+  if (cd) {
+    let iv = num(cd.iv30) ?? num(Number(cd.iv30));
+    if (iv != null && iv > 3) iv = iv / 100; // sometimes given in percent
+    if (iv != null && iv > 0.03 && iv < 3) options = { iv30: iv, change: num(Number(cd.iv30_change)), source: "Cboe delayed quotes" };
+  }
+
   const srcs = ["Finnhub"];
   if (target || targetWindows || changesSource === "Financial Modeling Prep") srcs.push("Financial Modeling Prep");
   if (targetHistory || estimateTrend || changesSource === "Nasdaq / Zacks") srcs.push("Nasdaq (Zacks data)");
+  if (options) srcs.push("Cboe");
 
   const body = {
     configured: true,
@@ -229,6 +241,7 @@ export default async (req) => {
     targetHistory,
     targetWindows,
     estimateTrend,
+    options,
   };
   cache.set(sym, { at: Date.now(), body });
   return json(body, 200, 600);

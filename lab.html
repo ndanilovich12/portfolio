@@ -958,7 +958,7 @@ function renderOL(s, R){
     rw.appendChild(tr); cmp.appendChild(rw);
   });
   var cmpNote = [];
-  if (opt){ var w1 = st.p90 / st.p10, w2 = opt.hi / opt.lo; cmpNote.push('Bull Run’s range is ' + (w1 / w2 > 1.15 ? 'wider than' : w1 / w2 < 0.87 ? 'narrower than' : 'about as wide as') + ' what the options market is pricing (' + F.pct(iv, 0) + ' expected swings a year, from Cboe).'); }
+  if (opt){ var w1 = st.p90 / st.p10, w2 = opt.hi / opt.lo; cmpNote.push('Bull Run’s range is ' + (w1 / w2 > 1.15 ? 'wider than' : w1 / w2 < 0.87 ? 'narrower than' : 'about as wide as') + ' what the options market is pricing (' + F.pct(iv, 0) + ' expected swings a year, from the ' + (j.options.expiry ? j.options.expiry + ' ' : '') + 'at-the-money options).'); }
   if (tgt && tgt.low && tgt.high) cmpNote.push(st.median > tgt.high ? 'Its middle path is above every analyst target.' : st.median < tgt.low ? 'Its middle path is below every analyst target.' : 'Its middle path sits inside Wall Street’s range of targets.');
   line('2', 'A realistic range a year from now', [
     el('p', 'rbig', p(st.p10) + ' to ' + p(st.p90)),

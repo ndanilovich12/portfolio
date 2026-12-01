@@ -22,7 +22,7 @@ Plain HTML, CSS and JavaScript. No framework, no chart library, no build step.
 
 The server code in `lib/` doesn't depend on a host. Two thin adapters call it:
 
-- **Cloudflare Pages:** `functions/api/*.js` (plus `functions/api/quotes/[[path]].js`, the Yahoo Finance price proxy), `_redirects` (old `/relay` link to `/agents`) and `_headers`. Build command: none. Output directory: `/`
+- **Cloudflare Pages** (project `bullrunsoftwares`): `functions/api/*.js` (plus `functions/api/quotes/[[path]].js`, the Yahoo Finance price proxy), `_redirects` (old `/relay` link to `/agents`) and `_headers`. Build command: none. Output directory: `/`
 - **Netlify:** `netlify/functions/*.mjs` and `netlify.toml`. Netlify stores the usage caps and cached AI reads in Netlify Blobs; on Cloudflare they're kept in memory, so the caps are looser
 
 ## Settings (Cloudflare: Settings → Variables and Secrets. Netlify: Site configuration → Environment variables)
